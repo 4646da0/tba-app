@@ -57,9 +57,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card h1{font:700 26px/1.1 Oswald,Impact,sans-serif;letter-spacing:.14em;text-align:center}
 .card .sub{font-size:13px;letter-spacing:.2em;color:#8a6f2e;text-align:center;margin:6px 0 26px}
 .rule{height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,.25),transparent);margin-bottom:26px}
-.dbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;background:var(--discord);color:#fff;font-weight:600;font-size:16px;border-radius:4px;transition:filter .2s,transform .2s}
+.dbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;background:#e8e8e8;color:#111;font-weight:600;font-size:16px;border-radius:4px;transition:filter .2s,transform .2s}
 .dbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-.dbtn svg{width:24px;height:24px;fill:#fff}
+.dbtn svg{width:22px;height:22px;fill:#111}
 .steps{display:grid;gap:8px;margin-bottom:20px}
 .step{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);font-size:15px}
 .step .n{width:26px;height:26px;flex:none;display:grid;place-items:center;border:1px solid rgba(200,168,75,.45);color:var(--gold);font:600 13px "JetBrains Mono",monospace}
@@ -224,16 +224,12 @@ footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);display:flex;
     <h1>THE BRITISH ARMY</h1>
     <div class="sub mono">PERSONNEL ACCESS PORTAL</div>
     <div class="rule"></div>
-    <div class="steps">
-      <div class="step"><span class="n">1</span><div>Sign in with Discord<small>Your Discord account</small></div></div>
-      <div class="step"><span class="n">2</span><div>Sign in with Roblox<small>Your Roblox account, for rank and activity</small></div></div>
-    </div>
-    <button class="dbtn" id="discord">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 11.8 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.4-5.2-.7-9.8-3.4-13.7ZM8.7 15.4c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Zm6.6 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Z"/></svg>
-      <span id="loginlabel">Sign in with Discord</span>
+    <button class="dbtn" id="signin">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 2 2 18.8 18.8 22 22 5.2 5.2 2Zm8.4 12.9-4.4-.9.9-4.4 4.4.9-.9 4.4Z"/></svg>
+      <span id="loginlabel">Sign in with Roblox</span>
     </button>
     <div class="autherr" id="autherr" hidden></div>
-    <p class="note" id="loginnote">You need <b>both</b> accounts. After Discord, you go straight to Roblox.</p>
+    <p class="note" id="loginnote">Sign in with your <b>Roblox</b> account to see your rank and activity.</p>
   </div>
 </section>
 
@@ -333,7 +329,7 @@ footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);display:flex;
       </div>
     </section></div>
     <div id="subpages"></div>
-    <footer class="mono"><span>THE BRITISH ARMY · OPERATIONS TERMINAL</span><span>v0.1 · Discord sign-in coming soon</span></footer>
+    <footer class="mono"><span>THE BRITISH ARMY · OPERATIONS TERMINAL</span><span>v0.2</span></footer>
   </main>
 </div>
 
@@ -358,7 +354,7 @@ const PAGES = [
   {id:'chain', name:'Chain of Command', icon:'chain', text:'The full command structure, from the Owner down to every regiment.'},
   {id:'request', name:'Request', icon:'request', text:'Send requests such as promotions, transfers and leave of absence.'},
   {id:'events', name:'Events', icon:'events', text:'Upcoming trainings, deployments and community events.'},
-  {id:'settings', name:'Settings', icon:'settings', text:'Your account, Discord link and display preferences.'}
+  {id:'settings', name:'Settings', icon:'settings', text:'Your account and display preferences.'}
 ];
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
@@ -414,7 +410,6 @@ const boot = () => {
   const box = $('#lines');
   const lines = [
     ['> SECURE CHANNEL ESTABLISHED', 'OK'],
-    ['> DISCORD IDENTITY', session ? session.discord.username : 'GUEST'],
     ['> ROBLOX IDENTITY', session ? session.roblox.username : 'GUEST'],
     ['> CONNECTING TO TBA COMMAND (GROUP 566379169)', 'OK'],
     ['> ALL SYSTEMS NOMINAL', '']
@@ -440,7 +435,7 @@ const readToken = t => {
   try {
     const b = t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
     const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
-    return p && p.discord && p.roblox && p.exp * 1000 > Date.now() ? p : null;
+    return p && p.roblox && p.exp * 1000 > Date.now() ? p : null;
   } catch (e) { return null; }
 };
 const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
@@ -450,10 +445,10 @@ const afterIntro = () => { if (session || !authReady && devPass) boot(); else sc
 let devPass = false;
 if (!authReady) {
   $('#loginlabel').textContent = 'Enter (sign-in not set up yet)';
-  $('#loginnote').innerHTML = 'Discord and Roblox sign-in are <b>not set up yet</b>. Set AUTH_URL to turn them on.';
+  $('#loginnote').innerHTML = 'Roblox sign-in is <b>not set up yet</b>. Set AUTH_URL to turn it on.';
 }
-$('#discord').addEventListener('click', () => {
-  if (authReady) { showAuthErr(''); location.href = AUTH_URL + '/discord/start'; }
+$("#signin").addEventListener('click', () => {
+  if (authReady) { showAuthErr(''); location.href = AUTH_URL + '/roblox/start'; }
   else { devPass = true; boot(); }
 });
 const signOut = msg => {
@@ -539,11 +534,11 @@ $('#a-copy').addEventListener('click', () => {
 const onSignedIn = () => {
   const av = $('#who-av');
   if (session) {
-    if (session.discord.avatar && session.discord.avatar.startsWith('https://')) {
-      const img = document.createElement('img'); img.className = 'av'; img.id = 'who-av'; img.alt = ''; img.src = session.discord.avatar; av.replaceWith(img);
-    } else { av.textContent = (session.discord.name || '?').slice(0, 1).toUpperCase(); }
-    setText('who-name', session.discord.name);
-    setText('who-sub', 'Roblox: @' + session.roblox.username);
+    if (session.roblox.avatar && session.roblox.avatar.startsWith('https://')) {
+      const img = document.createElement('img'); img.className = 'av'; img.id = 'who-av'; img.alt = ''; img.src = session.roblox.avatar; av.replaceWith(img);
+    } else { av.textContent = (session.roblox.name || '?').slice(0, 1).toUpperCase(); }
+    setText('who-name', session.roblox.name);
+    setText('who-sub', '@' + session.roblox.username);
     $('#findform').hidden = true;
     if (fdb) { actMsg('Loading your activity...'); listen(session.roblox.id); }
     else actMsg('Live data is not connected here. Open the app from your own site.', true);
@@ -554,6 +549,11 @@ const onSignedIn = () => {
 };
 $('#skip').addEventListener('click', e => { e.stopPropagation(); if (introDone) return; introDone = true; afterIntro(); });
 
+const q = new URLSearchParams(location.search);
+if (authReady && q.get('state') && (q.get('code') || q.get('error'))) {
+  document.body.style.visibility = 'hidden';
+  location.replace(AUTH_URL + '/roblox/callback' + location.search);
+}
 const h = new URLSearchParams(location.hash.slice(1));
 let fromRedirect = false;
 if (h.get('auth')) {
