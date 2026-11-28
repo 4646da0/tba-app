@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes stripe{to{width:min(320px,70vw)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pulse{50%{opacity:.35}}
-#intro.out{animation:out .7s ease-in forwards}
+#intro.leaving{animation:out .7s ease-in forwards}
 @keyframes out{to{opacity:0;transform:scale(1.04)}}
 
 /* login */
@@ -391,7 +391,7 @@ const screens = id => document.querySelectorAll('.screen').forEach(s => s.classL
 let introDone = false;
 const leaveIntro = () => {
   if (introDone) return; introDone = true;
-  $('#intro').classList.add('out');
+  $('#intro').classList.add('leaving');
   setTimeout(() => screens('login'), 650);
 };
 $('#intro').addEventListener('click', leaveIntro);
@@ -428,7 +428,7 @@ $('#signout').addEventListener('click', () => {
   $('#app').classList.remove('on'); $('#barfill').style.width = '0'; $('#pct').textContent = '0%';
   screens('login');
 });
-const DATABASE_URL = "https://YOUR-PROJECT-default-rtdb.firebaseio.com";
+const DATABASE_URL = "https://tba-app-7b466-default-rtdb.firebaseio.com";
 const STALE_MS = 90000;
 const pad = n => String(n).padStart(2, '0');
 const clock = sec => { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec/3600) + ':' + pad(Math.floor(sec%3600/60)) + ':' + pad(sec%60); };
