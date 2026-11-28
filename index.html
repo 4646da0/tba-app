@@ -211,6 +211,10 @@ dt{color:var(--mute)}dd{color:var(--ink);text-align:right}
 .rcard:hover:not(:disabled){border-top-color:var(--gold);transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.4)}
 .rcard:disabled{opacity:.55;cursor:not-allowed}
 .rcard b{font:500 22px/1.15 Oswald,sans-serif;letter-spacing:.03em}
+.rtop{display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;flex:none;object-fit:cover;background:var(--panel2);border:1px solid rgba(200,168,75,.3);display:grid;place-items:center;font:700 20px Oswald,sans-serif;color:var(--gold)}
+.logo.lg{width:76px;height:76px;font-size:28px}
+.rg-id{display:flex;align-items:center;gap:18px}
 .rcard .rl{color:var(--mute);font-size:14px}
 .tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto}
 .tg{display:inline-block;line-height:1.4;font-size:13px;padding:4px 9px;border:1px solid rgba(255,255,255,.12);color:#c8ccd4}
@@ -634,6 +638,9 @@ const loadMe = async () => {
   } catch (e) { if (e.message !== 'signed out') toast(e.message, true); }
 };
 
+const logo = (r, cls) => r.icon && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(r.icon)
+  ? `<img class="logo${cls}" src="${esc(r.icon)}" alt="" loading="lazy">`
+  : `<span class="logo${cls}" aria-hidden="true">${esc((r.name || '?').slice(0, 1))}</span>`;
 const renderRegiments = () => {
   RG = null;
   const box = $('#rg');
@@ -648,8 +655,8 @@ const renderRegiments = () => {
     else tags.push('<span class="tg lock">Rank ' + r.viewRank + '+ needed</span>');
     if (r.via) tags.push('<span class="tg via">Access: ' + esc(r.via) + '</span>');
     return `<button class="rcard" data-g="${esc(r.id)}"${r.canView ? '' : ' disabled'}>
-      <b>${esc(r.name)}</b>
-      <span class="rl">${r.member ? esc(r.role) + ' · rank ' + r.rank : 'Not a member'}</span>
+      <div class="rtop">${logo(r, '')}<div><b>${esc(r.name)}</b><br>
+      <span class="rl">${r.member ? esc(r.role) + ' · rank ' + r.rank : 'Not a member'}</span></div></div>
       <div class="tags">${tags.join('')}</div></button>`;
   }).join('') + '</div>';
 };
@@ -685,7 +692,7 @@ const drawRegiment = () => {
   if (RTAB === 'events' && list) list.sort((a, b) => (a.eventAt || 0) - (b.eventAt || 0));
   $('#rg').innerHTML = `
     <button class="back">‹ All regiments</button>
-    <div class="rg-head"><div><h2>${esc(reg.name)}</h2><p>${reg.member ? esc(reg.role) + ' · rank ' + reg.rank : 'Access through ' + esc(reg.via)}</p></div>
+    <div class="rg-head"><div class="rg-id">${logo(reg, ' lg')}<div><h2>${esc(reg.name)}</h2><p>${reg.member ? esc(reg.role) + ' · rank ' + reg.rank : 'Access through ' + esc(reg.via)}</p></div></div>
       ${reg.canPost ? '<button class="gbtn" id="newpost">+ New post</button>' : ''}</div>
     <div class="tabs" role="tablist">${TYPES.map(([k, n]) => `<button class="tab${k === RTAB ? ' on' : ''}" data-t="${k}" role="tab">${n}<small>${count(k)}</small></button>`).join('')}</div>
     <form class="pform" id="pform" hidden></form>
