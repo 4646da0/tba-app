@@ -201,6 +201,65 @@ dt{color:var(--mute)}dd{color:var(--ink);text-align:right}
 .upd{font-size:13px;color:var(--dim)}
 @media(max-width:820px){.live{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.big{grid-template-columns:minmax(0,1fr)}}
+/* regiment + admin */
+.rg{max-width:1100px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px) 64px}
+.rg-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:24px}
+.rg-head h2{font:500 clamp(32px,5vw,44px)/1.05 Oswald,sans-serif;letter-spacing:.05em}
+.rg-head p{color:var(--mute);margin-top:6px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.rcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:2px solid rgba(80,130,210,.35);padding:22px;display:flex;flex-direction:column;gap:12px;min-height:150px;transition:.2s}
+.rcard:hover:not(:disabled){border-top-color:var(--gold);transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.rcard:disabled{opacity:.55;cursor:not-allowed}
+.rcard b{font:500 22px/1.15 Oswald,sans-serif;letter-spacing:.03em}
+.rcard .rl{color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto}
+.tg{display:inline-block;line-height:1.4;font-size:13px;padding:4px 9px;border:1px solid rgba(255,255,255,.12);color:#c8ccd4}
+.tg.cp{color:#4fd18b;border-color:rgba(79,209,139,.35)}
+.tg.lock{color:#ff9aa6;border-color:rgba(200,16,46,.35)}
+.tg.via{color:var(--gold2);border-color:rgba(200,168,75,.35)}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--mute);margin-bottom:10px}
+.back:hover{color:var(--gold2)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tab{min-height:46px;padding:0 18px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap;letter-spacing:.04em}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold)}
+.tab small{color:var(--dim);margin-left:6px}
+.gbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid rgba(200,168,75,.45);background:rgba(200,168,75,.12);color:var(--gold2);font-weight:600;letter-spacing:.04em}
+.gbtn:hover{background:rgba(200,168,75,.25)}
+.gbtn:disabled{opacity:.5;cursor:wait}
+.qbtn{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.14);font-size:13px;color:#c8ccd4}
+.qbtn:hover{border-color:var(--red);color:#ff9aa6}
+.pform{background:var(--panel);border:1px solid rgba(200,168,75,.25);padding:22px;margin-bottom:18px;display:grid;gap:14px}
+.pform label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.pform input,.pform textarea,.pform select,.adm input{width:100%;min-height:44px;background:var(--panel2);border:1px solid rgba(80,130,200,.2);color:var(--ink);font:16px Inter,sans-serif;padding:10px 12px;outline:none}
+.pform textarea{min-height:160px;resize:vertical;line-height:1.5}
+.pform input:focus,.pform textarea:focus,.pform select:focus,.adm input:focus{border-color:var(--gold)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.plist{display:grid;gap:12px}
+.post{background:var(--panel);border:1px solid var(--line);padding:20px 22px;display:grid;gap:10px}
+.post-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.post h4{font:500 21px/1.2 Oswald,sans-serif;letter-spacing:.03em}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
+.meta .vis{color:var(--gold)}
+.post .bd{white-space:pre-wrap;color:#c8ccd4;font-size:15px;overflow-wrap:anywhere}
+.when{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--gold2);font-size:15px}
+.when svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.empty{padding:34px;text-align:center;color:var(--mute);border:1px dashed rgba(255,255,255,.1)}
+.adm{display:grid;gap:18px}
+.asec{background:var(--panel);border:1px solid var(--line);padding:22px}
+.asec h3{font:500 22px/1.2 Oswald,sans-serif;letter-spacing:.05em;margin-bottom:6px}
+.asec>p{color:var(--mute);font-size:14px;margin-bottom:14px}
+.atable{width:100%;border-collapse:collapse;font-size:15px}
+.atable th{font-weight:500;color:var(--mute);text-align:left;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.atable td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.atable input{max-width:110px;min-height:40px}
+.atable input.wide{max-width:none}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 4px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.chk.off{opacity:.45;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:#0e1628;border:1px solid rgba(200,168,75,.45);padding:12px 18px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.err{border-color:var(--red);color:#ff9aa6}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr)}.atable thead{display:none}.atable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.atable td{border:0;padding:2px 0}.atable td:first-child{grid-column:1/-1;font-weight:600}.atable input{max-width:none}}
 footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:13px;color:var(--dim)}
 @media(max-width:600px){.dots{left:max(5vw,16px);right:auto;bottom:16px}.hero-in{padding-bottom:56px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
@@ -328,6 +387,9 @@ footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);display:flex;
         </div>
       </div>
     </section></div>
+    <div class="page" id="p-regiment"><section class="rg" id="rg"></section></div>
+    <div class="page" id="p-ownership"><section class="rg"><div class="rg-head"><div><h2>Ownership</h2><p>Perms ranks, regiment ranks and Defence Council access.</p></div></div><div class="adm" id="own"></div></section></div>
+    <div class="page" id="p-defence"><section class="rg"><div class="rg-head"><div><h2>Defence Council</h2><p>Choose which regiments Headquarters can access.</p></div></div><div class="adm" id="def"></div></section></div>
     <div id="subpages"></div>
     <footer class="mono"><span>THE BRITISH ARMY · OPERATIONS TERMINAL</span><span>v0.2</span></footer>
   </main>
@@ -345,26 +407,34 @@ const ICON = {
   chain:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M12 11.5H6v4M12 11.5h6v4"/>',
   request:'<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
   events:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  regiment:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
 };
 const PAGES = [
   {id:'home', name:'Home', icon:'home'},
   {id:'activity', name:'My Activity', icon:'activity', text:'Your patrol time, trainings attended and promotions will show here.'},
-  {id:'documents', name:'Documents', icon:'docs', text:'Handbooks, regulations and regiment documents will be listed here.'},
+  {id:'regiment', name:'Regiment', icon:'regiment'},
   {id:'chain', name:'Chain of Command', icon:'chain', text:'The full command structure, from the Owner down to every regiment.'},
   {id:'request', name:'Request', icon:'request', text:'Send requests such as promotions, transfers and leave of absence.'},
   {id:'events', name:'Events', icon:'events', text:'Upcoming trainings, deployments and community events.'},
-  {id:'settings', name:'Settings', icon:'settings', text:'Your account and display preferences.'}
+  {id:'settings', name:'Settings', icon:'settings', text:'Your account and display preferences.'},
+  {id:'defence', name:'Defence Council', icon:'shield', perm:'defence'},
+  {id:'ownership', name:'Ownership', icon:'key', perm:'ownership'}
 ];
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
-$('#navlist').innerHTML = PAGES.map(p => `<button class="ni${p.id==='home'?' cur':''}" data-p="${p.id}">${svg(p.icon)}${p.name}</button>`).join('');
-$('#subpages').innerHTML = PAGES.filter(p => p.id !== 'home' && p.id !== 'activity').map(p => `
+$('#navlist').innerHTML = PAGES.map(p => `<button class="ni${p.id==='home'?' cur':''}" data-p="${p.id}"${p.perm ? ' hidden' : ''}>${svg(p.icon)}${p.name}</button>`).join('');
+$('#subpages').innerHTML = PAGES.filter(p => p.text).map(p => `
   <div class="page" id="p-${p.id}"><section class="soon"><div class="wrap">
     <div class="ic">${svg(p.icon)}</div><h2>${p.name}</h2><p>${p.text}</p>
     <span class="tag mono">COMING SOON</span></div></section></div>`).join('');
 
 const show = id => {
+  if (id === 'regiment') renderRegiments();
+  if (id === 'ownership') loadOwnership();
+  if (id === 'defence') loadDefence();
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('on', el.id === 'p-' + id));
   document.querySelectorAll('.ni').forEach(el => el.classList.toggle('cur', el.dataset.p === id));
   setMenu(false);
@@ -455,6 +525,7 @@ const signOut = msg => {
   session = null; devPass = false; store('tba-session', null);
   setMenu(false); show('home'); clearInterval(timer);
   $('#app').classList.remove('on'); $('#barfill').style.width = '0'; $('#pct').textContent = '0%';
+  ME = null; RG = null; document.querySelectorAll('.ni[data-p="defence"],.ni[data-p="ownership"]').forEach(b => b.hidden = true);
   screens('login'); showAuthErr(msg || ''); $('#findform').hidden = false; $('#actlive').hidden = true; if (ref) ref.off(); data = null;
 };
 $('#signout').addEventListener('click', () => signOut());
@@ -531,6 +602,201 @@ $('#a-copy').addEventListener('click', () => {
   const t = $('#a-server').textContent;
   navigator.clipboard?.writeText(t).then(() => { $('#a-copy').textContent = 'Copied'; setTimeout(() => $('#a-copy').textContent = 'Copy', 1500); }).catch(() => {});
 });
+let ME = null, RG = null, RTAB = 'documents', ROLES = {};
+const TYPES = [['documents', 'Documents'], ['announcements', 'Announcements'], ['events', 'Events']];
+const toast = (msg, err) => {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+};
+const api = async (path, opts = {}) => {
+  const res = await fetch(AUTH_URL + '/api' + path, {
+    method: opts.method || 'GET',
+    headers: { 'Authorization': 'Bearer ' + (load('tba-session') || ''), ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { signOut('Your sign-in has expired. Please sign in again.'); throw new Error('signed out'); }
+  if (!res.ok) throw new Error(data.error || 'Something went wrong (' + res.status + ')');
+  return data;
+};
+const fmtDate = t => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+const rankLabel = (gid, r) => { const role = (ROLES[gid] || []).find(x => x.rank === r); return role ? esc(role.name) + ' (rank ' + r + ')' : 'Rank ' + r; };
+
+const loadMe = async () => {
+  if (!session || !authReady) return;
+  try {
+    ME = await api('/me');
+    document.querySelectorAll('.ni[data-p="defence"]').forEach(b => b.hidden = !(ME.perms.defence || ME.perms.ownership));
+    document.querySelectorAll('.ni[data-p="ownership"]').forEach(b => b.hidden = !ME.perms.ownership);
+    const badge = ME.perms.ownership ? 'Ownership' : ME.perms.developer ? 'Developer' : ME.perms.defence ? 'Defence Council' : ME.perms.hq ? 'Headquarters' : '';
+    setText('who-sub', '@' + session.roblox.username + (badge ? ' · ' + badge : ''));
+    if ($('#p-regiment').classList.contains('on')) renderRegiments();
+  } catch (e) { if (e.message !== 'signed out') toast(e.message, true); }
+};
+
+const renderRegiments = () => {
+  RG = null;
+  const box = $('#rg');
+  const head = '<div class="rg-head"><div><h2>Regiment</h2><p>Your regiments. Open one to see its documents, announcements and events.</p></div></div>';
+  if (!session || !authReady) { box.innerHTML = head + '<div class="empty">Sign in with Roblox to see your regiments.</div>'; return; }
+  if (!ME) { box.innerHTML = head + '<div class="empty">Loading your regiments...</div>'; loadMe(); return; }
+  if (!ME.regiments.length) { box.innerHTML = head + '<div class="empty">You are not in any regiment yet. Join a regiment group on Roblox to see it here.</div>'; return; }
+  box.innerHTML = head + '<div class="rgrid">' + ME.regiments.map(r => {
+    const tags = [];
+    if (r.canPost) tags.push('<span class="tg cp">Can post</span>');
+    else if (r.canView) tags.push('<span class="tg">View only</span>');
+    else tags.push('<span class="tg lock">Rank ' + r.viewRank + '+ needed</span>');
+    if (r.via) tags.push('<span class="tg via">Access: ' + esc(r.via) + '</span>');
+    return `<button class="rcard" data-g="${esc(r.id)}"${r.canView ? '' : ' disabled'}>
+      <b>${esc(r.name)}</b>
+      <span class="rl">${r.member ? esc(r.role) + ' · rank ' + r.rank : 'Not a member'}</span>
+      <div class="tags">${tags.join('')}</div></button>`;
+  }).join('') + '</div>';
+};
+$('#rg').addEventListener('click', e => {
+  const c = e.target.closest('.rcard'); if (c && !c.disabled) return openRegiment(c.dataset.g);
+  if (e.target.closest('.back')) return renderRegiments();
+  const t = e.target.closest('.tab'); if (t) { RTAB = t.dataset.t; return drawRegiment(); }
+  if (e.target.closest('#newpost')) return openForm();
+  if (e.target.closest('#pcancel')) { $('#pform').hidden = true; return; }
+  const d = e.target.closest('.del'); if (d) return delPost(d);
+});
+
+const openRegiment = async gid => {
+  const reg = ME.regiments.find(r => r.id === gid);
+  RG = { reg, posts: null };
+  RTAB = 'documents';
+  drawRegiment();
+  try {
+    const [data] = await Promise.all([
+      api('/regiment/' + gid + '/posts'),
+      ROLES[gid] ? null : api('/regiment/' + gid + '/roles').then(d => { ROLES[gid] = d.roles; }).catch(() => { ROLES[gid] = []; })
+    ]);
+    if (!RG || RG.reg.id !== gid) return;
+    RG.posts = data.posts;
+    drawRegiment();
+  } catch (e) { if (e.message !== 'signed out') { toast(e.message, true); renderRegiments(); } }
+};
+
+const drawRegiment = () => {
+  const { reg, posts } = RG;
+  const count = t => posts ? posts.filter(p => p.type === t).length : '';
+  const list = posts ? posts.filter(p => p.type === RTAB) : null;
+  if (RTAB === 'events' && list) list.sort((a, b) => (a.eventAt || 0) - (b.eventAt || 0));
+  $('#rg').innerHTML = `
+    <button class="back">‹ All regiments</button>
+    <div class="rg-head"><div><h2>${esc(reg.name)}</h2><p>${reg.member ? esc(reg.role) + ' · rank ' + reg.rank : 'Access through ' + esc(reg.via)}</p></div>
+      ${reg.canPost ? '<button class="gbtn" id="newpost">+ New post</button>' : ''}</div>
+    <div class="tabs" role="tablist">${TYPES.map(([k, n]) => `<button class="tab${k === RTAB ? ' on' : ''}" data-t="${k}" role="tab">${n}<small>${count(k)}</small></button>`).join('')}</div>
+    <form class="pform" id="pform" hidden></form>
+    <div class="plist">${!list ? '<div class="empty">Loading...</div>' : !list.length ? '<div class="empty">Nothing here yet.</div>' : list.map(p => `
+      <article class="post">
+        <div class="post-h"><h4>${esc(p.title)}</h4>${p.canDelete ? `<button class="qbtn del" data-id="${esc(p.id)}">Delete</button>` : ''}</div>
+        ${p.type === 'events' && p.eventAt ? `<div class="when">${svg('events')} ${esc(fmtDate(p.eventAt))}</div>` : ''}
+        <div class="meta"><span>By ${esc(p.authorName)}</span><span>${esc(fmtDate(p.createdAt))}</span><span class="vis">Visible to ${rankLabel(reg.id, p.minRank)} and above</span></div>
+        ${p.body ? `<div class="bd">${esc(p.body)}</div>` : ''}
+      </article>`).join('')}</div>`;
+};
+
+const openForm = () => {
+  const { reg } = RG;
+  const f = $('#pform');
+  const maxRank = ME.perms.ownership ? 255 : Math.max(reg.rank, reg.viewRank);
+  const roles = (ROLES[reg.id] || []).filter(r => r.rank >= reg.viewRank && r.rank <= maxRank);
+  if (!roles.length || roles[0].rank !== reg.viewRank) roles.unshift({ name: 'Everyone who can view', rank: reg.viewRank });
+  f.innerHTML = `
+    <div class="prow">
+      <label>Type<select id="ptype">${TYPES.map(([k, n]) => `<option value="${k}"${k === RTAB ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>Who can see it<select id="pmin">${roles.map(r => `<option value="${r.rank}">${esc(r.name)} (rank ${r.rank}) and above</option>`).join('')}</select></label>
+    </div>
+    <label>Title<input id="ptitle" maxlength="120" required></label>
+    <label id="pwhen"${RTAB === 'events' ? '' : ' hidden'}>Event date and time<input id="pat" type="datetime-local"></label>
+    <label>Text<textarea id="pbody" maxlength="10000"></textarea></label>
+    <div class="pacts"><button type="button" class="qbtn" id="pcancel">Cancel</button><button class="gbtn" id="psend">Post</button></div>`;
+  f.hidden = false;
+  $('#ptype').addEventListener('change', e => { $('#pwhen').hidden = e.target.value !== 'events'; });
+  $('#ptitle').focus();
+};
+$('#rg').addEventListener('submit', async e => {
+  e.preventDefault();
+  const type = $('#ptype').value;
+  const body = { type, title: $('#ptitle').value, body: $('#pbody').value, minRank: Number($('#pmin').value) };
+  if (type === 'events') {
+    if (!$('#pat').value) return toast('Please set the event date and time.', true);
+    body.eventAt = new Date($('#pat').value).toISOString();
+  }
+  $('#psend').disabled = true;
+  try {
+    await api('/regiment/' + RG.reg.id + '/posts', { method: 'POST', body });
+    RTAB = type; toast('Posted.');
+    await openRegiment(RG.reg.id); RTAB = type; drawRegiment();
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); $('#psend').disabled = false; }
+});
+const delPost = async btn => {
+  if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Click again to delete'; setTimeout(() => { btn.dataset.sure = ''; btn.textContent = 'Delete'; }, 3000); return; }
+  btn.disabled = true;
+  try {
+    await api('/regiment/' + RG.reg.id + '/posts/' + btn.dataset.id, { method: 'DELETE' });
+    RG.posts = RG.posts.filter(p => p.id !== btn.dataset.id); drawRegiment(); toast('Deleted.');
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; }
+};
+
+let CFG = null;
+const PERM_NAMES = [['hq', 'Headquarters'], ['defence', 'Defence Council'], ['developer', 'Developer'], ['ownership', 'Ownership']];
+const checks = (name, regs, on, allowed) => regs.map(r => {
+  const ok = !allowed || allowed[r.id];
+  return `<label class="chk${ok ? '' : ' off'}"><input type="checkbox" data-${name}="${esc(r.id)}"${on[r.id] ? ' checked' : ''}${ok ? '' : ' disabled'}>${esc(r.name)}</label>`;
+}).join('');
+const loadOwnership = async () => {
+  const box = $('#own');
+  if (!ME || !ME.perms.ownership) { box.innerHTML = '<div class="empty">Ownership perms only.</div>'; return; }
+  box.innerHTML = '<div class="empty">Loading...</div>';
+  try { CFG = await api('/admin/config'); } catch (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  box.innerHTML = `
+    <div class="asec"><h3>Perms ranks</h3><p>Rank range in The British Army group (566379169) for each perm.</p>
+      <table class="atable"><thead><tr><th>Perm</th><th>From rank</th><th>To rank</th></tr></thead><tbody>
+      ${PERM_NAMES.map(([k, n]) => `<tr><td>${n}</td><td><input type="number" min="1" max="255" data-pmin="${k}" value="${CFG.perms[k].min}" aria-label="${n} from"></td><td><input type="number" min="1" max="255" data-pmax="${k}" value="${CFG.perms[k].max}" aria-label="${n} to"></td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="asec"><h3>Regiment ranks</h3><p>Rank needed in each regiment group to post, and to view.</p>
+      <table class="atable"><thead><tr><th>Regiment</th><th>Post from rank</th><th>View from rank</th></tr></thead><tbody>
+      ${CFG.regiments.map(r => `<tr><td>${esc(r.name)} <span class="rl">(${esc(r.id)})</span></td><td><input type="number" min="1" max="255" data-post="${esc(r.id)}" value="${r.postRank}" aria-label="post rank"></td><td><input type="number" min="1" max="255" data-view="${esc(r.id)}" value="${r.viewRank}" aria-label="view rank"></td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="asec"><h3>Defence Council access</h3><p>Regiments Defence Council can open. They can share these with Headquarters.</p>${checks('dacc', CFG.regiments, CFG.defenceAccess)}</div>
+    <div class="asec"><h3>Headquarters access</h3><p>Regiments Headquarters can open. Defence Council can also change this.</p>${checks('hacc', CFG.regiments, CFG.hqAccess)}</div>
+    <div class="pacts"><button class="gbtn" id="ownsave">Save changes</button></div>`;
+};
+$('#own').addEventListener('click', async e => {
+  if (!e.target.closest('#ownsave')) return;
+  const btn = e.target.closest('#ownsave'); btn.disabled = true;
+  const q = sel => [...document.querySelectorAll('#own ' + sel)];
+  const perms = {}; PERM_NAMES.forEach(([k]) => { perms[k] = { min: Number($(`#own [data-pmin="${k}"]`).value), max: Number($(`#own [data-pmax="${k}"]`).value) }; });
+  const regiments = CFG.regiments.map(r => ({ id: r.id, name: r.name, postRank: Number($(`#own [data-post="${r.id}"]`).value), viewRank: Number($(`#own [data-view="${r.id}"]`).value) }));
+  const defenceAccess = {}; q('[data-dacc]').forEach(c => { if (c.checked) defenceAccess[c.dataset.dacc] = true; });
+  const hqAccess = {}; q('[data-hacc]').forEach(c => { if (c.checked) hqAccess[c.dataset.hacc] = true; });
+  try {
+    await api('/admin/config', { method: 'PUT', body: { perms, regiments, defenceAccess } });
+    await api('/admin/hq-access', { method: 'PUT', body: { hqAccess } });
+    toast('Saved.'); ME = null; await loadMe(); loadOwnership();
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; }
+});
+const loadDefence = async () => {
+  const box = $('#def');
+  if (!ME || !(ME.perms.defence || ME.perms.ownership)) { box.innerHTML = '<div class="empty">Defence Council perms only.</div>'; return; }
+  box.innerHTML = '<div class="empty">Loading...</div>';
+  try { CFG = await api('/admin/config'); } catch (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  const allowed = ME.perms.ownership ? null : CFG.defenceAccess;
+  const mine = CFG.regiments.filter(r => !allowed || allowed[r.id]);
+  box.innerHTML = !mine.length ? '<div class="empty">Ownership has not given Defence Council any regiments yet.</div>' : `
+    <div class="asec"><h3>Headquarters access</h3><p>Tick the regiments Headquarters can open. You can only share regiments Ownership gave Defence Council.</p>${checks('hq', mine, CFG.hqAccess)}</div>
+    <div class="pacts"><button class="gbtn" id="defsave">Save</button></div>`;
+};
+$('#def').addEventListener('click', async e => {
+  const btn = e.target.closest('#defsave'); if (!btn) return;
+  btn.disabled = true;
+  const hqAccess = {}; document.querySelectorAll('#def [data-hq]').forEach(c => { if (c.checked) hqAccess[c.dataset.hq] = true; });
+  try { await api('/admin/hq-access', { method: 'PUT', body: { hqAccess } }); toast('Saved.'); loadDefence(); }
+  catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; }
+});
 const onSignedIn = () => {
   const av = $('#who-av');
   if (session) {
@@ -540,6 +806,7 @@ const onSignedIn = () => {
     setText('who-name', session.roblox.name);
     setText('who-sub', '@' + session.roblox.username);
     $('#findform').hidden = true;
+    loadMe();
     if (fdb) { actMsg('Loading your activity...'); listen(session.roblox.id); }
     else actMsg('Live data is not connected here. Open the app from your own site.', true);
   } else {
