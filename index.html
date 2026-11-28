@@ -60,6 +60,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .dbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;background:var(--discord);color:#fff;font-weight:600;font-size:16px;border-radius:4px;transition:filter .2s,transform .2s}
 .dbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .dbtn svg{width:24px;height:24px;fill:#fff}
+.steps{display:grid;gap:8px;margin-bottom:20px}
+.step{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);font-size:15px}
+.step .n{width:26px;height:26px;flex:none;display:grid;place-items:center;border:1px solid rgba(200,168,75,.45);color:var(--gold);font:600 13px "JetBrains Mono",monospace}
+.step small{display:block;color:var(--mute);font-size:13px}
+.autherr{margin-top:14px;padding:10px 12px;border-left:2px solid var(--red);background:rgba(200,16,46,.08);color:#ff9aa6;font-size:14px}
 .note{margin-top:16px;font-size:13px;color:var(--mute);text-align:center;line-height:1.6}
 .note b{color:var(--gold)}
 
@@ -92,6 +97,7 @@ header{position:fixed;top:0;left:0;right:0;height:64px;z-index:100;display:flex;
 nav{position:fixed;top:64px;bottom:0;right:0;width:min(320px,86vw);z-index:99;background:rgba(4,6,14,.98);border-left:1px solid rgba(200,168,75,.15);transform:translateX(100%);transition:transform .4s cubic-bezier(.16,1,.3,1);overflow-y:auto;padding:22px 0}
 nav.open{transform:none}
 .who{display:flex;align-items:center;gap:12px;padding:4px 24px 20px;border-bottom:1px solid var(--line)}
+.who img.av{object-fit:cover;padding:0}
 .who .av{width:42px;height:42px;display:grid;place-items:center;background:var(--panel2);border:1px solid rgba(200,168,75,.3);font:700 16px Oswald,sans-serif;color:var(--gold)}
 .who small{display:block;font-size:13px;color:var(--mute)}
 .ni{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 24px;text-align:left;border-bottom:1px solid rgba(255,255,255,.03);color:#b8bcc5;letter-spacing:.06em;transition:.2s}
@@ -218,11 +224,16 @@ footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);display:flex;
     <h1>THE BRITISH ARMY</h1>
     <div class="sub mono">PERSONNEL ACCESS PORTAL</div>
     <div class="rule"></div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div>Sign in with Discord<small>Your Discord account</small></div></div>
+      <div class="step"><span class="n">2</span><div>Sign in with Roblox<small>Your Roblox account, for rank and activity</small></div></div>
+    </div>
     <button class="dbtn" id="discord">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.6 19.6 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.8 19.8 0 0 0 6 3l1.3-2a12.8 12.8 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 11.8 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.4-5.2-.7-9.8-3.4-13.7ZM8.7 15.4c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Zm6.6 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Z"/></svg>
-      Sign in with Discord
+      <span id="loginlabel">Sign in with Discord</span>
     </button>
-    <p class="note">Discord sign-in is <b>not connected yet</b>.<br>For now, the button lets you straight in.</p>
+    <div class="autherr" id="autherr" hidden></div>
+    <p class="note" id="loginnote">You need <b>both</b> accounts. After Discord, you go straight to Roblox.</p>
   </div>
 </section>
 
@@ -239,7 +250,7 @@ footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);display:flex;
   </header>
   <div class="scrim" id="scrim"></div>
   <nav id="nav" aria-label="Main menu">
-    <div class="who"><div class="av">G</div><div>Guest<small>Not signed in to Discord</small></div></div>
+    <div class="who"><div class="av" id="who-av">G</div><div><span id="who-name">Guest</span><small id="who-sub">Not signed in</small></div></div>
     <div id="navlist"></div>
     <button class="out mono" id="signout">SIGN OUT</button>
   </nav>
@@ -392,23 +403,23 @@ let introDone = false;
 const leaveIntro = () => {
   if (introDone) return; introDone = true;
   $('#intro').classList.add('leaving');
-  setTimeout(() => screens('login'), 650);
+  setTimeout(afterIntro, 650);
 };
 $('#intro').addEventListener('click', leaveIntro);
 document.addEventListener('keydown', e => { if (!introDone && (e.key === 'Enter' || e.key === ' ')) leaveIntro(); });
-setTimeout(leaveIntro, 6000);
 
-const LINES = [
-  ['> SECURE CHANNEL ESTABLISHED', 'OK'],
-  ['> VERIFYING IDENTITY', 'GUEST'],
-  ['> CONNECTING TO TBA COMMAND (GROUP 566379169)', 'OK'],
-  ['> LOADING PERSONNEL RECORDS', 'OK'],
-  ['> ALL SYSTEMS NOMINAL', '']
-];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const boot = () => {
   screens('boot');
   const box = $('#lines');
-  box.innerHTML = LINES.map(([t, s]) => `<div class="bl">${t}${s ? ` ... <span class="ok">[${s}]</span>` : ''}</div>`).join('');
+  const lines = [
+    ['> SECURE CHANNEL ESTABLISHED', 'OK'],
+    ['> DISCORD IDENTITY', session ? session.discord.username : 'GUEST'],
+    ['> ROBLOX IDENTITY', session ? session.roblox.username : 'GUEST'],
+    ['> CONNECTING TO TBA COMMAND (GROUP 566379169)', 'OK'],
+    ['> ALL SYSTEMS NOMINAL', '']
+  ];
+  box.innerHTML = lines.map(([t, s]) => `<div class="bl">${t}${s ? ` ... <span class="ok">[${esc(s).toUpperCase()}]</span>` : ''}</div>`).join('');
   const els = [...box.children];
   els.forEach((el, i) => setTimeout(() => el.classList.add('show'), 250 + i * 380));
   let p = 0;
@@ -418,16 +429,40 @@ const boot = () => {
     $('#pct').textContent = Math.floor(p) + '%';
     if (p >= 100) {
       clearInterval(tick);
-      setTimeout(() => { screens(''); $('#app').classList.add('on'); auto(); }, 500);
+      setTimeout(() => { screens(''); $('#app').classList.add('on'); auto(); onSignedIn(); }, 500);
     }
   }, 90);
 };
-$('#discord').addEventListener('click', boot);
-$('#signout').addEventListener('click', () => {
+const AUTH_URL = "https://tba-auth.4646inroblox.workers.dev";
+const authReady = !AUTH_URL.includes('YOUR-WORKER');
+let session = null;
+const readToken = t => {
+  try {
+    const b = t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+    return p && p.discord && p.roblox && p.exp * 1000 > Date.now() ? p : null;
+  } catch (e) { return null; }
+};
+const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const showAuthErr = m => { $('#autherr').hidden = !m; $('#autherr').textContent = m || ''; };
+const afterIntro = () => { if (session || !authReady && devPass) boot(); else screens('login'); };
+let devPass = false;
+if (!authReady) {
+  $('#loginlabel').textContent = 'Enter (sign-in not set up yet)';
+  $('#loginnote').innerHTML = 'Discord and Roblox sign-in are <b>not set up yet</b>. Set AUTH_URL to turn them on.';
+}
+$('#discord').addEventListener('click', () => {
+  if (authReady) { showAuthErr(''); location.href = AUTH_URL + '/discord/start'; }
+  else { devPass = true; boot(); }
+});
+const signOut = msg => {
+  session = null; devPass = false; store('tba-session', null);
   setMenu(false); show('home'); clearInterval(timer);
   $('#app').classList.remove('on'); $('#barfill').style.width = '0'; $('#pct').textContent = '0%';
-  screens('login');
-});
+  screens('login'); showAuthErr(msg || ''); $('#findform').hidden = false; $('#actlive').hidden = true; if (ref) ref.off(); data = null;
+};
+$('#signout').addEventListener('click', () => signOut());
 const DATABASE_URL = "https://tba-app-7b466-default-rtdb.firebaseio.com";
 const STALE_MS = 90000;
 const pad = n => String(n).padStart(2, '0');
@@ -475,6 +510,15 @@ const renderAct = () => {
 };
 setInterval(renderAct, 1000);
 
+const listen = id => {
+  if (ref) ref.off();
+  ref = fdb.ref('activity/' + id);
+  ref.on('value', snap => {
+    data = snap.val(); $('#actlive').hidden = !data;
+    actMsg(data ? '' : 'No activity yet. Join the game once and it will show up here.');
+    renderAct();
+  }, e => actMsg('Could not load data: ' + e.message, true));
+};
 const watch = async name => {
   name = name.trim();
   if (!name) return;
@@ -484,9 +528,7 @@ const watch = async name => {
   try {
     const id = (await fdb.ref('names/' + name.toLowerCase()).get()).val();
     if (!id) { $('#actlive').hidden = true; actMsg('No activity found for "' + name + '". Join the game once, then try again.', true); return; }
-    if (ref) ref.off();
-    ref = fdb.ref('activity/' + id);
-    ref.on('value', snap => { data = snap.val(); $('#actlive').hidden = !data; actMsg(''); renderAct(); });
+    listen(id);
   } catch (e) { actMsg('Could not load data: ' + e.message, true); }
 };
 $('#findform').addEventListener('submit', e => { e.preventDefault(); watch($('#uname').value); });
@@ -494,8 +536,41 @@ $('#a-copy').addEventListener('click', () => {
   const t = $('#a-server').textContent;
   navigator.clipboard?.writeText(t).then(() => { $('#a-copy').textContent = 'Copied'; setTimeout(() => $('#a-copy').textContent = 'Copy', 1500); }).catch(() => {});
 });
-try { const saved = localStorage.getItem('tba-roblox-name'); if (saved) { $('#uname').value = saved; watch(saved); } } catch (e) {}
-$('#skip').addEventListener('click', e => { e.stopPropagation(); introDone = true; screens('login'); });
+const onSignedIn = () => {
+  const av = $('#who-av');
+  if (session) {
+    if (session.discord.avatar && session.discord.avatar.startsWith('https://')) {
+      const img = document.createElement('img'); img.className = 'av'; img.id = 'who-av'; img.alt = ''; img.src = session.discord.avatar; av.replaceWith(img);
+    } else { av.textContent = (session.discord.name || '?').slice(0, 1).toUpperCase(); }
+    setText('who-name', session.discord.name);
+    setText('who-sub', 'Roblox: @' + session.roblox.username);
+    $('#findform').hidden = true;
+    if (fdb) { actMsg('Loading your activity...'); listen(session.roblox.id); }
+    else actMsg('Live data is not connected here. Open the app from your own site.', true);
+  } else {
+    const saved = load('tba-roblox-name');
+    if (saved) { $('#uname').value = saved; watch(saved); }
+  }
+};
+$('#skip').addEventListener('click', e => { e.stopPropagation(); if (introDone) return; introDone = true; afterIntro(); });
+
+const h = new URLSearchParams(location.hash.slice(1));
+let fromRedirect = false;
+if (h.get('auth')) {
+  const p = readToken(h.get('auth'));
+  if (p) { session = p; store('tba-session', h.get('auth')); fromRedirect = true; }
+  else showAuthErr('Sign-in could not be checked. Please try again.');
+}
+if (h.get('autherr')) showAuthErr(h.get('autherr'));
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+if (!session) { const t = load('tba-session'); if (t) session = readToken(t); if (!session) store('tba-session', null); }
+if (session && authReady) {
+  fetch(AUTH_URL + '/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: load('tba-session') }) })
+    .then(r => { if (r.status === 401) signOut('Your sign-in has expired. Please sign in again.'); })
+    .catch(() => {});
+}
+if (fromRedirect || h.get('autherr')) { introDone = true; afterIntro(); }
+else setTimeout(leaveIntro, 6000);
 }
 </script>
 </body>
