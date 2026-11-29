@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+\<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -703,7 +703,7 @@ const loadMe = async () => {
     document.querySelectorAll('.ni[data-p="ownership"]').forEach(b => b.hidden = !ME.perms.ownership);
     document.querySelectorAll('.ni[data-p="admin"]').forEach(b => b.hidden = !ME.perms.admin);
     if ($('#p-request').classList.contains('on')) renderRequest();
-    const badge = ME.perms.ownership ? 'Ownership' : ME.perms.developer ? 'Developer' : ME.perms.defence ? 'Defence Council' : ME.perms.hq ? 'Headquarters' : '';
+    const badge = ME.perms.top ? 'Top Owner' : ME.perms.ownership ? 'Ownership' : ME.perms.developer ? 'Developer' : ME.perms.defence ? 'Defence Council' : ME.perms.hq ? 'Headquarters' : '';
     setText('who-sub', '@' + session.roblox.username + (badge ? ' · ' + badge : ''));
     if ($('#p-regiment').classList.contains('on')) renderRegiments();
   } catch (e) { if (e.message !== 'signed out') toast(e.message, true); }
