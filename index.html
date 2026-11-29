@@ -212,8 +212,8 @@ dt{color:var(--mute)}dd{color:var(--ink);text-align:right}
 .rcard:disabled{opacity:.55;cursor:not-allowed}
 .rcard b{font:500 22px/1.15 Oswald,sans-serif;letter-spacing:.03em}
 .rtop{display:flex;align-items:center;gap:14px}
-.logo{width:56px;height:56px;flex:none;object-fit:cover;background:var(--panel2);border:1px solid rgba(200,168,75,.3);display:grid;place-items:center;font:700 20px Oswald,sans-serif;color:var(--gold)}
-.logo.lg{width:76px;height:76px;font-size:28px}
+.rlogo{width:56px;height:56px;flex:none;object-fit:cover;background:var(--panel2);border:1px solid rgba(200,168,75,.3);display:grid;place-items:center;font:700 20px Oswald,sans-serif;color:var(--gold)}
+.rlogo.lg{width:76px;height:76px;font-size:28px}
 .rg-id{display:flex;align-items:center;gap:18px}
 .rcard .rl{color:var(--mute);font-size:14px}
 .tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto}
@@ -639,8 +639,8 @@ const loadMe = async () => {
 };
 
 const logo = (r, cls) => r.icon && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(r.icon)
-  ? `<img class="logo${cls}" src="${esc(r.icon)}" alt="" loading="lazy">`
-  : `<span class="logo${cls}" aria-hidden="true">${esc((r.name || '?').slice(0, 1))}</span>`;
+  ? `<img class="rlogo${cls}" src="${esc(r.icon)}" alt="" loading="lazy">`
+  : `<span class="rlogo${cls}" aria-hidden="true">${esc((r.name || '?').slice(0, 1))}</span>`;
 const renderRegiments = () => {
   RG = null;
   const box = $('#rg');
