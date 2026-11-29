@@ -1,4 +1,4 @@
-\<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -457,8 +457,7 @@ footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);display:flex;
       <div class="tabs" id="admtabs"><button class="tab on" data-a="requests">Requests</button><button class="tab" data-a="members">Members</button></div>
       <div id="admbox"></div></section></div>
     <div class="page" id="p-regiment"><section class="rg" id="rg"></section></div>
-    <div class="page" id="p-ownership"><section class="rg"><div class="rg-head"><div><h2>Ownership</h2><p>Perms ranks, regiment ranks and Defence Council access.</p></div></div><div class="adm" id="own"></div></section></div>
-    <div class="page" id="p-defence"><section class="rg"><div class="rg-head"><div><h2>Defence Council</h2><p>Choose which regiments Headquarters can access.</p></div></div><div class="adm" id="def"></div></section></div>
+    <div class="page" id="p-ownership"><section class="rg"><div class="rg-head"><div><h2>Ownership</h2><p>Perms ranks and regiment ranks. Headquarters, Defence Council and Developer can see every regiment.</p></div></div><div class="adm" id="own"></div></section></div>
     <div id="subpages"></div>
     <footer class="mono"><span>THE BRITISH ARMY · OPERATIONS TERMINAL</span><span>v0.2</span></footer>
   </main>
@@ -491,7 +490,6 @@ const PAGES = [
   {id:'events', name:'Events', icon:'events', text:'Upcoming trainings, deployments and community events.'},
   {id:'settings', name:'Settings', icon:'settings', text:'Your account and display preferences.'},
   {id:'admin', name:'Administrator', icon:'admin', perm:'admin'},
-  {id:'defence', name:'Defence Council', icon:'shield', perm:'defence'},
   {id:'ownership', name:'Ownership', icon:'key', perm:'ownership'}
 ];
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -507,7 +505,6 @@ const show = id => {
   if (id === 'request') renderRequest();
   if (id === 'admin') loadAdmin();
   if (id === 'ownership') loadOwnership();
-  if (id === 'defence') loadDefence();
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('on', el.id === 'p-' + id));
   document.querySelectorAll('.ni').forEach(el => el.classList.toggle('cur', el.dataset.p === id));
   setMenu(false);
@@ -598,7 +595,7 @@ const signOut = msg => {
   session = null; devPass = false; store('tba-session', null);
   setMenu(false); show('home'); clearInterval(timer);
   $('#app').classList.remove('on'); $('#barfill').style.width = '0'; $('#pct').textContent = '0%';
-  ME = null; RG = null; document.querySelectorAll('.ni[data-p="defence"],.ni[data-p="ownership"],.ni[data-p="admin"]').forEach(b => b.hidden = true);
+  ME = null; RG = null; document.querySelectorAll('.ni[data-p="ownership"],.ni[data-p="admin"]').forEach(b => b.hidden = true);
   screens('login'); showAuthErr(msg || ''); $('#findform').hidden = false; $('#actlive').hidden = true; if (ref) ref.off(); data = null;
 };
 $('#signout').addEventListener('click', () => signOut());
@@ -699,7 +696,6 @@ const loadMe = async () => {
   if (!session || !authReady) return;
   try {
     ME = await api('/me');
-    document.querySelectorAll('.ni[data-p="defence"]').forEach(b => b.hidden = !(ME.perms.defence || ME.perms.ownership));
     document.querySelectorAll('.ni[data-p="ownership"]').forEach(b => b.hidden = !ME.perms.ownership);
     document.querySelectorAll('.ni[data-p="admin"]').forEach(b => b.hidden = !ME.perms.admin);
     if ($('#p-request').classList.contains('on')) renderRequest();
@@ -821,10 +817,6 @@ const delPost = async btn => {
 
 let CFG = null;
 const PERM_NAMES = [['hq', 'Headquarters'], ['defence', 'Defence Council'], ['developer', 'Developer'], ['ownership', 'Ownership']];
-const checks = (name, regs, on, allowed) => regs.map(r => {
-  const ok = !allowed || allowed[r.id];
-  return `<label class="chk${ok ? '' : ' off'}"><input type="checkbox" data-${name}="${esc(r.id)}"${on[r.id] ? ' checked' : ''}${ok ? '' : ' disabled'}>${esc(r.name)}</label>`;
-}).join('');
 const loadOwnership = async () => {
   const box = $('#own');
   if (!ME || !ME.perms.ownership) { box.innerHTML = '<div class="empty">Ownership perms only.</div>'; return; }
@@ -839,42 +831,19 @@ const loadOwnership = async () => {
       <table class="atable"><thead><tr><th>Regiment</th><th>Post from rank</th><th>View from rank</th></tr></thead><tbody>
       ${CFG.regiments.map(r => `<tr><td>${esc(r.name)} <span class="rl">(${esc(r.id)})</span></td><td><input type="number" min="1" max="255" data-post="${esc(r.id)}" value="${r.postRank}" aria-label="post rank"></td><td><input type="number" min="1" max="255" data-view="${esc(r.id)}" value="${r.viewRank}" aria-label="view rank"></td></tr>`).join('')}
       </tbody></table></div>
-    <div class="asec"><h3>Defence Council access</h3><p>Regiments Defence Council can open. They can share these with Headquarters.</p>${checks('dacc', CFG.regiments, CFG.defenceAccess)}</div>
-    <div class="asec"><h3>Headquarters access</h3><p>Regiments Headquarters can open. Defence Council can also change this.</p>${checks('hacc', CFG.regiments, CFG.hqAccess)}</div>
     <div class="pacts"><button class="gbtn" id="ownsave">Save changes</button></div>`;
 };
 $('#own').addEventListener('click', async e => {
   if (!e.target.closest('#ownsave')) return;
   const btn = e.target.closest('#ownsave'); btn.disabled = true;
-  const q = sel => [...document.querySelectorAll('#own ' + sel)];
   const perms = {}; PERM_NAMES.forEach(([k]) => { perms[k] = { min: Number($(`#own [data-pmin="${k}"]`).value), max: Number($(`#own [data-pmax="${k}"]`).value) }; });
   const regiments = CFG.regiments.map(r => ({ id: r.id, name: r.name, postRank: Number($(`#own [data-post="${r.id}"]`).value), viewRank: Number($(`#own [data-view="${r.id}"]`).value) }));
-  const defenceAccess = {}; q('[data-dacc]').forEach(c => { if (c.checked) defenceAccess[c.dataset.dacc] = true; });
-  const hqAccess = {}; q('[data-hacc]').forEach(c => { if (c.checked) hqAccess[c.dataset.hacc] = true; });
   try {
-    await api('/admin/config', { method: 'PUT', body: { perms, regiments, defenceAccess } });
-    await api('/admin/hq-access', { method: 'PUT', body: { hqAccess } });
+    await api('/admin/config', { method: 'PUT', body: { perms, regiments } });
     toast('Saved.'); ME = null; await loadMe(); loadOwnership();
   } catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; }
 });
-const loadDefence = async () => {
-  const box = $('#def');
-  if (!ME || !(ME.perms.defence || ME.perms.ownership)) { box.innerHTML = '<div class="empty">Defence Council perms only.</div>'; return; }
-  box.innerHTML = '<div class="empty">Loading...</div>';
-  try { CFG = await api('/admin/config'); } catch (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
-  const allowed = ME.perms.ownership ? null : CFG.defenceAccess;
-  const mine = CFG.regiments.filter(r => !allowed || allowed[r.id]);
-  box.innerHTML = !mine.length ? '<div class="empty">Ownership has not given Defence Council any regiments yet.</div>' : `
-    <div class="asec"><h3>Headquarters access</h3><p>Tick the regiments Headquarters can open. You can only share regiments Ownership gave Defence Council.</p>${checks('hq', mine, CFG.hqAccess)}</div>
-    <div class="pacts"><button class="gbtn" id="defsave">Save</button></div>`;
-};
-$('#def').addEventListener('click', async e => {
-  const btn = e.target.closest('#defsave'); if (!btn) return;
-  btn.disabled = true;
-  const hqAccess = {}; document.querySelectorAll('#def [data-hq]').forEach(c => { if (c.checked) hqAccess[c.dataset.hq] = true; });
-  try { await api('/admin/hq-access', { method: 'PUT', body: { hqAccess } }); toast('Saved.'); loadDefence(); }
-  catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; }
-});
+
 let PICKED = [];
 const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 const FILE_OK = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf'];
