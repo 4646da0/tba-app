@@ -261,7 +261,7 @@ dt{color:var(--mute)}dd{color:var(--ink);text-align:right}
 .chk{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 4px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--gold)}
 .chk.off{opacity:.45;cursor:not-allowed}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:#0e1628;border:1px solid rgba(200,168,75,.45);padding:12px 18px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;max-width:min(560px,calc(100vw - 32px));background:#0e1628;border:1px solid rgba(200,168,75,.45);padding:12px 18px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast.err{border-color:var(--red);color:#ff9aa6}
 @media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr)}.atable thead{display:none}.atable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.atable td{border:0;padding:2px 0}.atable td:first-child{grid-column:1/-1;font-weight:600}.atable input{max-width:none}}
 .rqgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -273,6 +273,23 @@ dt{color:var(--mute)}dd{color:var(--ink);text-align:right}
 .rqform input[readonly]{color:var(--mute)}
 .rqform input:focus,.rqform select:focus,.rqform textarea:focus,.adm-bar input:focus,.rq-note:focus{border-color:var(--gold)}
 .hint{font-size:13px;color:var(--dim)}
+.drop{position:relative;display:grid;place-items:center;gap:6px;min-height:96px;padding:16px;border:1px dashed rgba(200,168,75,.4);background:rgba(200,168,75,.04);text-align:center;color:#c8ccd4;cursor:pointer;font-size:15px}
+.drop:hover,.drop.over{background:rgba(200,168,75,.1);border-color:var(--gold)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop b{color:var(--gold2)}
+.flist{display:grid;gap:6px}
+.fitem{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);padding:8px 10px;font-size:14px}
+.fitem span{flex:1;overflow-wrap:anywhere}
+.fitem small{color:var(--mute);white-space:nowrap}
+.fitem button{width:32px;height:32px;color:var(--mute);font-size:18px}
+.fitem button:hover{color:#ff9aa6}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.fbtn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid rgba(200,168,75,.35);color:var(--gold2);font-size:14px;max-width:100%}
+.fbtn:hover{background:rgba(200,168,75,.1)}
+.fbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.fbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.preview{display:grid;gap:8px}
+.preview img{max-width:100%;max-height:520px;object-fit:contain;background:#000;border:1px solid var(--line)}
 .mine{display:grid;gap:10px}
 .rq{background:var(--panel);border:1px solid var(--line);padding:18px 20px;display:grid;gap:8px}
 .rq-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
@@ -858,6 +875,67 @@ $('#def').addEventListener('click', async e => {
   try { await api('/admin/hq-access', { method: 'PUT', body: { hqAccess } }); toast('Saved.'); loadDefence(); }
   catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; }
 });
+let PICKED = [];
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const FILE_OK = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf'];
+const MAX_BYTES = 2200000;
+const shrink = async file => {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && file.size <= 900000) return file;
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch (e) { return file; }
+};
+const drawPicked = () => {
+  const box = $('#rq-flist'); if (!box) return;
+  box.innerHTML = PICKED.map((f, i) => `<div class="fitem"><span>${esc(f.name)}</span><small>${fmtSize(f.size)}</small><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></div>`).join('');
+};
+const addFiles = async list => {
+  for (const raw of list) {
+    if (PICKED.length >= 4) { toast('You can attach up to 4 files.', true); break; }
+    if (!FILE_OK.includes(raw.type)) { toast(raw.name + ': only images and PDF files can be attached.', true); continue; }
+    const f = await shrink(raw);
+    if (f.size > MAX_BYTES) { toast(raw.name + ' is too big. Please keep each file under 2 MB.', true); continue; }
+    PICKED.push(f);
+  }
+  drawPicked();
+};
+const toB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
+const uploadFile = async f => {
+  const res = await fetch(AUTH_URL + '/api/files?type=' + encodeURIComponent(f.type) + '&name=' + encodeURIComponent(f.name), {
+    method: 'POST', headers: { 'Authorization': 'Bearer ' + (load('tba-session') || ''), 'Content-Type': 'application/json' }, body: JSON.stringify(await toB64(f))
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(f.name + ': ' + (data.error || 'upload failed'));
+  return data.id;
+};
+const openFile = async (btn) => {
+  const holder = btn.closest('.rq, .post, article');
+  btn.disabled = true;
+  try {
+    const res = await fetch(AUTH_URL + '/api/files/' + btn.dataset.f, { headers: { 'Authorization': 'Bearer ' + (load('tba-session') || '') } });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'Could not open the file.'); }
+    const type = res.headers.get('X-File-Type') || 'application/octet-stream';
+    const b64 = await res.json();
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type }));
+    if (type.startsWith('image/')) {
+      let pv = holder.querySelector('.preview'); if (!pv) { pv = document.createElement('div'); pv.className = 'preview'; btn.parentElement.after(pv); }
+      const img = document.createElement('img'); img.src = url; img.alt = btn.textContent.trim(); pv.appendChild(img);
+      btn.remove();
+    } else {
+      const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+      btn.disabled = false;
+    }
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
+};
+const fileButtons = r => r.files && r.files.length ? `<div class="files">${r.files.map(f => `<button type="button" class="fbtn" data-f="${esc(f.id)}">${svg('docs')}<span>${esc(f.name)}</span></button>`).join('')}</div>` : '';
+document.addEventListener('click', e => { const b = e.target.closest('.fbtn'); if (b) openFile(b); });
 let PAYGRADES = null;
 const linkify = t => esc(t).replace(/https:\/\/[^\s<>"']+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
 const statusPill = st => `<span class="st ${esc(st)}">${{ pending: 'Pending', accepted: 'Accepted', denied: 'Denied' }[st] || esc(st)}</span>`;
@@ -869,6 +947,7 @@ const reqDetails = r => `<dl class="kv">
     <dt>Sent</dt><dd>${esc(fmtDate(r.createdAt))}</dd>
     ${r.reviewedBy ? `<dt>Reviewed by</dt><dd>${esc(r.reviewedBy)} · ${esc(fmtDate(r.reviewedAt))}</dd>` : ''}
     ${r.note ? `<dt>Note</dt><dd>${esc(r.note)}</dd>` : ''}
+    ${r.status === 'accepted' ? `<dt>Roblox rank</dt><dd>${r.autoRanked ? 'Given automatically' : 'Not changed automatically'}</dd>` : ''}
   </dl>`;
 
 const renderRequest = async () => {
@@ -882,8 +961,18 @@ const renderRequest = async () => {
     <label>Regiment<select id="rq-reg" required>${pick.length ? pick.map(r => `<option value="${esc(r.id)}" data-role="${esc(r.role)}">${esc(r.name)}</option>`).join('') : '<option value="">You are not in a regiment</option>'}</select></label>
     <label>Regimental rank<input id="rq-rank" maxlength="80" required></label>
     <label>Paygrade rank requesting<select id="rq-pay" required><option value="">Loading paygrades...</option></select></label>
-    <label>Proof<textarea id="rq-proof" maxlength="4000" required placeholder="Paste the link to your paygrade document and your rank proof (screenshot links)"></textarea><span class="hint">Paste links (for example Google Docs, Gyazo or Discord image links) and any notes.</span></label>
+    <div style="display:grid;gap:6px;font-size:14px;color:var(--mute)">Proof
+      <label class="drop" id="rq-drop"><input type="file" id="rq-file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"><span><b>Choose files</b> or drop them here</span><span class="hint">Paygrade document and rank proof · images or PDF · up to 4 files, 2 MB each</span></label>
+      <div class="flist" id="rq-flist"></div>
+      <textarea id="rq-proof" maxlength="4000" placeholder="Links or notes (optional if you attached files)" aria-label="Proof links or notes"></textarea></div>
     <div class="pacts"><button class="gbtn" id="rq-send"${pick.length ? '' : ' disabled'}>Send request</button></div>`;
+  PICKED = []; drawPicked();
+  $('#rq-file').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+  const drop = $('#rq-drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+  $('#rq-flist').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { PICKED.splice(Number(b.dataset.rm), 1); drawPicked(); } });
   const syncRank = () => { const o = $('#rq-reg').selectedOptions[0]; $('#rq-rank').value = o ? o.dataset.role || '' : ''; };
   $('#rq-reg').addEventListener('change', syncRank); syncRank();
   try {
@@ -898,19 +987,23 @@ const loadMyRequests = async () => {
   try {
     const { requests } = await api('/requests/mine');
     box.innerHTML = !requests.length ? '<div class="empty">You have not sent any requests yet.</div>' : requests.map(r => `
-      <article class="rq"><div class="rq-h"><b>${esc(r.paygrade)}</b>${statusPill(r.status)}</div>${reqDetails(r)}</article>`).join('');
+      <article class="rq"><div class="rq-h"><b>${esc(r.paygrade)}</b>${statusPill(r.status)}</div>${reqDetails(r)}${fileButtons(r)}</article>`).join('');
   } catch (e) { if (e.message !== 'signed out') box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
 };
 $('#rqform').addEventListener('submit', async e => {
   e.preventDefault();
   const pay = $('#rq-pay').selectedOptions[0];
   if (!pay || !pay.value) return toast('Please choose the paygrade rank you are requesting.', true);
+  if (!PICKED.length && !$('#rq-proof').value.trim()) return toast('Please attach your proof files or paste a link.', true);
   const btn = $('#rq-send'); btn.disabled = true;
   try {
-    await api('/requests', { method: 'POST', body: { regimentId: $('#rq-reg').value, regimentalRank: $('#rq-rank').value, paygrade: pay.textContent, paygradeRank: Number(pay.value), proof: $('#rq-proof').value } });
-    toast('Request sent.'); $('#rq-proof').value = ''; loadMyRequests();
+    const files = [];
+    for (let i = 0; i < PICKED.length; i++) { btn.textContent = 'Uploading ' + (i + 1) + '/' + PICKED.length + '...'; files.push(await uploadFile(PICKED[i])); }
+    btn.textContent = 'Sending...';
+    await api('/requests', { method: 'POST', body: { regimentId: $('#rq-reg').value, regimentalRank: $('#rq-rank').value, paygrade: pay.textContent, paygradeRank: Number(pay.value), proof: $('#rq-proof').value, files } });
+    toast('Request sent.'); $('#rq-proof').value = ''; PICKED = []; drawPicked(); loadMyRequests();
   } catch (err) { if (err.message !== 'signed out') toast(err.message, true); }
-  btn.disabled = false;
+  btn.disabled = false; btn.textContent = 'Send request';
 });
 
 let ATAB = 'requests', ASTATUS = 'pending', MEMBERS = null, CANMANAGE = false;
@@ -930,7 +1023,8 @@ const loadAdminRequests = async () => {
         <article class="rq" data-id="${esc(r.id)}">
           <div class="rq-h"><b>${esc(r.username)} → ${esc(r.paygrade)}</b>${statusPill(r.status)}</div>
           ${reqDetails(r)}
-          <div class="proof">${linkify(r.proof)}</div>
+          ${fileButtons(r)}
+          ${r.proof ? `<div class="proof">${linkify(r.proof)}</div>` : ''}
           ${r.status === 'pending' ? `<div class="rq-acts"><input class="rq-note" placeholder="Note (optional)" maxlength="500" aria-label="Note"><button class="ok-btn" data-act="accept">Accept</button><button class="no-btn" data-act="deny">Deny</button></div>` : ''}
         </article>`).join('')}</div>`;
   } catch (e) { if (e.message !== 'signed out') box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
@@ -961,7 +1055,14 @@ $('#admbox').addEventListener('click', async e => {
   const act = e.target.closest('[data-act]');
   if (act) {
     const card = act.closest('.rq'); card.querySelectorAll('button').forEach(b => b.disabled = true);
-    try { await api('/admin/requests/' + card.dataset.id, { method: 'POST', body: { action: act.dataset.act, note: card.querySelector('.rq-note').value } }); toast(act.dataset.act === 'accept' ? 'Accepted.' : 'Denied.'); loadAdminRequests(); }
+    try {
+      const res = await api('/admin/requests/' + card.dataset.id, { method: 'POST', body: { action: act.dataset.act, note: card.querySelector('.rq-note').value } });
+      const ar = res.autoRank;
+      if (act.dataset.act === 'deny') toast('Denied.');
+      else if (ar && ar.ranked) toast('Accepted. ' + ar.roleName + ' was given in Roblox' + (ar.removedPrevious ? ' and the old paygrade was removed.' : '.'));
+      else toast('Accepted. ' + ((ar && ar.warning) || ''), true);
+      loadAdminRequests();
+    }
     catch (err) { if (err.message !== 'signed out') { toast(err.message, true); card.querySelectorAll('button').forEach(b => b.disabled = false); } }
     return;
   }
