@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The British Army</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a command terminal for a Roblox British Army group, serious and cinematic.
+IDEA: the base's secure ops console you boot into after showing your ID.
+PICTURE: the group's own key art, full screen, crossfading under the title.
+COLOUR and TYPE: the owner's old palette (deep navy #060810, regimental gold #c8a84b), Union Jack red and blue as accents; Oswald, Inter, JetBrains Mono.
+LAYOUT: intro, login, boot, then fixed top bar with a side drawer, hero, and info cards.
+*/
+:root{color-scheme:dark;--bg:#060810;--panel:#0a0f1c;--panel2:#0e1628;--ink:#ece8dc;--mute:#8a8f98;--dim:#4a5260;--gold:#c8a84b;--gold2:#e8d49a;--red:#c8102e;--blue:#2a4fa8;--line:rgba(255,255,255,.06);--discord:#5865f2}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9000;background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.06) 2px 3px)}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.mono{font-family:"JetBrains Mono","Courier New",monospace}
+.screen{position:fixed;inset:0;display:none;z-index:50}
+.screen.on{display:flex}
+
+/* intro */
+#intro{background:#000;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;overflow:hidden}
+#intro .glow{position:absolute;width:70vmin;height:70vmin;border-radius:50%;background:radial-gradient(circle,rgba(200,16,46,.35),rgba(42,79,168,.25) 45%,transparent 70%);filter:blur(30px);opacity:0;animation:glow 3.2s ease-out .3s forwards}
+#intro .logo{position:relative;width:min(56vmin,340px);aspect-ratio:1;opacity:0;transform:scale(1.35);filter:blur(12px) brightness(2);animation:logoIn 1.6s cubic-bezier(.16,1,.3,1) .4s forwards;box-shadow:0 30px 80px rgba(0,0,0,.8);overflow:hidden;border:1px solid rgba(200,168,75,.35)}
+#intro .logo img{width:100%;height:100%;display:block;object-fit:cover}
+#intro .logo::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);animation:sweep 1.1s ease-in-out 1.9s forwards}
+#intro .stripe{position:relative;margin-top:34px;height:3px;width:0;background:linear-gradient(90deg,var(--blue),#fff 50%,var(--red));animation:stripe 1s ease-out 1.6s forwards}
+#intro .name{position:relative;margin-top:22px;font:700 clamp(28px,6vw,52px)/1.05 Oswald,Impact,sans-serif;letter-spacing:.18em;opacity:0;animation:fadeUp .9s ease-out 2s forwards;text-align:center;padding:0 16px}
+#intro .tap{position:absolute;bottom:40px;font-size:13px;letter-spacing:.3em;color:var(--mute);opacity:0;animation:fadeUp .6s ease-out 3s forwards,pulse 2s ease-in-out 3.6s infinite}
+#intro .skip{position:absolute;top:20px;right:20px;font-size:13px;color:var(--dim);padding:12px 14px}
+@keyframes logoIn{to{opacity:1;transform:none;filter:none}}
+@keyframes glow{to{opacity:1}}
+@keyframes sweep{to{transform:translateX(120%)}}
+@keyframes stripe{to{width:min(320px,70vw)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:.35}}
+#intro.leaving{animation:out .7s ease-in forwards}
+@keyframes out{to{opacity:0;transform:scale(1.04)}}
+
+/* login */
+#login{align-items:center;justify-content:center;padding:20px;overflow:auto}
+#login .bg{position:absolute;inset:0;background:url(img/main2.webp) center/cover;filter:blur(6px) brightness(.32) saturate(.7);transform:scale(1.1)}
+#login .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 20%,var(--bg) 85%)}
+.card{position:relative;width:100%;max-width:420px;background:rgba(10,15,28,.92);border:1px solid rgba(80,130,200,.2);border-top:2px solid var(--gold);padding:40px 34px 30px;backdrop-filter:blur(8px);animation:fadeUp .7s ease-out}
+.card .crest{width:84px;height:84px;margin:0 auto 18px;border:1px solid rgba(200,168,75,.4);overflow:hidden}
+.card .crest img{width:100%;height:100%;object-fit:cover;display:block}
+.card h1{font:700 26px/1.1 Oswald,Impact,sans-serif;letter-spacing:.14em;text-align:center}
+.card .sub{font-size:13px;letter-spacing:.2em;color:#8a6f2e;text-align:center;margin:6px 0 26px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,.25),transparent);margin-bottom:26px}
+.dbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;background:#e8e8e8;color:#111;font-weight:600;font-size:16px;border-radius:4px;transition:filter .2s,transform .2s}
+.dbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.dbtn svg{width:22px;height:22px;fill:#111}
+.steps{display:grid;gap:8px;margin-bottom:20px}
+.step{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--panel2);border:1px solid var(--line);font-size:15px}
+.step .n{width:26px;height:26px;flex:none;display:grid;place-items:center;border:1px solid rgba(200,168,75,.45);color:var(--gold);font:600 13px "JetBrains Mono",monospace}
+.step small{display:block;color:var(--mute);font-size:13px}
+.autherr{margin-top:14px;padding:10px 12px;border-left:2px solid var(--red);background:rgba(200,16,46,.08);color:#ff9aa6;font-size:14px}
+.note{margin-top:16px;font-size:13px;color:var(--mute);text-align:center;line-height:1.6}
+.note b{color:var(--gold)}
+
+/* boot */
+#boot{background:#000;flex-direction:column;justify-content:center;padding:clamp(24px,8vw,64px)}
+.bl{font-size:clamp(13px,1.6vw,15px);color:#9a8a5a;margin:5px 0;opacity:0;transform:translateX(-8px);transition:.3s}
+.bl.show{opacity:1;transform:none}
+.bl .ok{color:#4caf7a}
+.bar{margin-top:22px;width:min(420px,100%);height:3px;background:rgba(200,168,75,.12)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6f2e,var(--gold));transition:width .25s}
+.pct{margin-top:10px;font-size:13px;color:var(--gold)}
+
+/* app */
+#app{display:none;min-height:100%}
+#app.on{display:block;animation:fadeIn .9s ease-out}
+@keyframes fadeIn{from{opacity:0}}
+header{position:fixed;top:0;left:0;right:0;height:64px;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 max(4vw,16px);background:rgba(4,6,14,.94);border-bottom:1px solid rgba(60,100,180,.2);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:36px;height:36px;object-fit:cover;border:1px solid rgba(200,168,75,.35)}
+.brand b{font:700 20px/1 Oswald,Impact,sans-serif;letter-spacing:.14em}
+.brand span{font-size:13px;color:var(--mute);letter-spacing:.08em}
+.hbg{width:44px;height:44px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px}
+.hbg i{display:block;height:2px;width:26px;background:var(--gold);transition:.25s}
+.hbg i:nth-child(2){width:18px}
+.hbg.open i:nth-child(1){transform:translateY(8px) rotate(45deg);width:26px}
+.hbg.open i:nth-child(2){opacity:0}
+.hbg.open i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+.scrim{position:fixed;inset:64px 0 0;background:rgba(0,0,0,.5);z-index:98;opacity:0;pointer-events:none;transition:.3s}
+.scrim.on{opacity:1;pointer-events:auto}
+nav{position:fixed;top:64px;bottom:0;right:0;width:min(320px,86vw);z-index:99;background:rgba(4,6,14,.98);border-left:1px solid rgba(200,168,75,.15);transform:translateX(100%);transition:transform .4s cubic-bezier(.16,1,.3,1);overflow-y:auto;padding:22px 0}
+nav.open{transform:none}
+.who{display:flex;align-items:center;gap:12px;padding:4px 24px 20px;border-bottom:1px solid var(--line)}
+.who img.av{object-fit:cover;padding:0}
+.who .av{width:42px;height:42px;display:grid;place-items:center;background:var(--panel2);border:1px solid rgba(200,168,75,.3);font:700 16px Oswald,sans-serif;color:var(--gold)}
+.who small{display:block;font-size:13px;color:var(--mute)}
+.ni{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 24px;text-align:left;border-bottom:1px solid rgba(255,255,255,.03);color:#b8bcc5;letter-spacing:.06em;transition:.2s}
+.ni:hover,.ni.cur{background:rgba(200,168,75,.06);color:var(--ink)}
+.ni.cur{box-shadow:inset 3px 0 0 var(--gold)}
+.ni svg{width:18px;height:18px;flex:none;stroke:var(--gold);fill:none;stroke-width:1.6;opacity:.8}
+.out{display:block;margin:22px 24px;padding:12px;width:calc(100% - 48px);border:1px solid rgba(200,16,46,.3);color:#e06070;font-size:13px;letter-spacing:.2em}
+.out:hover{border-color:var(--red);color:#ff7a8a}
+main{padding-top:64px}
+.page{display:none}.page.on{display:block;animation:fadeIn .5s}
+
+.hero{position:relative;height:clamp(440px,82vh,760px);overflow:hidden;display:flex;align-items:flex-end;background:#000}
+.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease;filter:brightness(.62) saturate(.85)}
+.slide.on{opacity:1;animation:kb 9s linear forwards}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,var(--bg) 2%,rgba(6,8,16,.55) 45%,rgba(6,8,16,.1) 75%),linear-gradient(to right,rgba(6,8,16,.75),transparent 65%)}
+.hero-in{position:relative;z-index:2;padding:0 max(5vw,16px) clamp(40px,7vh,72px);max-width:760px}
+.kick{font-size:13px;letter-spacing:.25em;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.kick::before{content:"";width:28px;height:2px;background:linear-gradient(90deg,var(--blue),#fff,var(--red))}
+.hero h2{font:300 clamp(40px,8vw,84px)/1 Oswald,Impact,sans-serif;letter-spacing:.04em;text-wrap:balance}
+.hero h2 strong{font-weight:700;color:var(--gold2)}
+.hero p{margin-top:16px;color:#c8ccd4;max-width:52ch;font-size:17px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;text-decoration:none;font-weight:600;letter-spacing:.06em;border:1px solid rgba(200,168,75,.45);background:rgba(200,168,75,.12);color:var(--gold2);transition:.2s}
+.btn:hover{background:rgba(200,168,75,.25);border-color:var(--gold)}
+.btn.alt{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--ink)}
+.btn.alt:hover{border-color:rgba(255,255,255,.45)}
+.dots{position:absolute;z-index:3;right:max(5vw,16px);bottom:clamp(40px,7vh,72px);display:flex;gap:8px}
+.dots button{width:30px;height:24px;display:flex;align-items:center}
+.dots button i{display:block;width:100%;height:2px;background:rgba(255,255,255,.25);transition:.3s}
+.dots button.on i{background:var(--gold)}
+
+.band{padding:clamp(36px,5vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.sh{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+.sh h3{font:500 clamp(24px,3vw,32px)/1.1 Oswald,sans-serif;letter-spacing:.06em}
+.sh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(200,168,75,.25),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-top:2px solid rgba(80,130,210,.35);padding:26px;display:flex;flex-direction:column;gap:14px;transition:.25s}
+.box:hover{border-top-color:var(--gold);transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.box .lbl{font-size:13px;letter-spacing:.18em;color:var(--gold)}
+.owner{display:flex;align-items:center;gap:16px}
+.owner .av{width:64px;height:64px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),#1a2440);border:1px solid rgba(200,168,75,.4);font:700 24px Oswald,sans-serif;color:#fff}
+.owner b{font:500 24px/1.1 Oswald,sans-serif;letter-spacing:.04em;display:block}
+.owner small{color:var(--mute);font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px}
+dt{color:var(--mute)}dd{color:var(--ink);text-align:right}
+.box p{color:#b8bcc5;font-size:15px}
+.link{margin-top:auto;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border:1px solid rgba(255,255,255,.08);border-left:2px solid var(--gold);text-decoration:none;color:var(--ink);font-weight:500;transition:.2s}
+.link:hover{background:var(--panel2);border-left-color:var(--gold2)}
+.link span{color:var(--gold)}
+
+.soon{min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:40px 16px;text-align:center}
+.soon .wrap{max-width:460px}
+.soon .ic{width:72px;height:72px;margin:0 auto 22px;display:grid;place-items:center;border:1px solid rgba(200,168,75,.3);background:var(--panel)}
+.soon .ic svg{width:32px;height:32px;stroke:var(--gold);fill:none;stroke-width:1.5}
+.soon h2{font:500 clamp(32px,5vw,44px)/1.05 Oswald,sans-serif;letter-spacing:.05em}
+.soon p{margin-top:12px;color:var(--mute)}
+.soon .tag{display:inline-block;margin-top:20px;font-size:13px;letter-spacing:.2em;color:var(--gold);border:1px solid rgba(200,168,75,.3);padding:6px 12px}
+/* my activity */
+.act{max-width:1100px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px) 64px}
+.act-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px}
+.act-top h2{font:500 clamp(32px,5vw,44px)/1.05 Oswald,sans-serif;letter-spacing:.05em}
+.act-top p{color:var(--mute);margin-top:6px}
+.find{display:flex;gap:8px;flex-wrap:wrap}
+.find input{min-height:46px;width:min(260px,100%);background:var(--panel2);border:1px solid rgba(80,130,200,.2);border-bottom:1px solid rgba(200,168,75,.4);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px;outline:none}
+.find input:focus{border-bottom-color:var(--gold)}
+.find button{min-height:46px;padding:0 18px;border:1px solid rgba(200,168,75,.45);background:rgba(200,168,75,.12);color:var(--gold2);font-weight:600;letter-spacing:.06em}
+.find button:hover{background:rgba(200,168,75,.25)}
+.msg{padding:16px 18px;border:1px solid var(--line);border-left:2px solid var(--gold);background:var(--panel);color:#c8ccd4;margin-bottom:18px;font-size:15px}
+.msg.err{border-left-color:var(--red)}
+.live{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.status{background:var(--panel);border:1px solid var(--line);border-top:2px solid rgba(80,130,210,.35);padding:26px;display:flex;flex-direction:column;gap:22px}
+.st-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.st-who b{font:500 26px/1.1 Oswald,sans-serif;letter-spacing:.04em;display:block}
+.st-who small{color:var(--mute);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.16em;padding:7px 12px;border:1px solid}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.on{color:#4fd18b;border-color:rgba(79,209,139,.4);background:rgba(79,209,139,.08)}
+.pill.on i{box-shadow:0 0 10px currentColor;animation:pulse 2s infinite}
+.pill.afk{color:#f0b429;border-color:rgba(240,180,41,.4);background:rgba(240,180,41,.08)}
+.pill.off{color:var(--mute);border-color:rgba(255,255,255,.12)}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);padding:18px}
+.stat .k{font-size:13px;letter-spacing:.14em;color:var(--mute)}
+.stat .v{font:500 clamp(30px,4.4vw,44px)/1.1 Oswald,sans-serif;letter-spacing:.03em;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat.afkv .v{color:#f0b429}
+.server{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);padding:14px 16px}
+.server .k{font-size:13px;letter-spacing:.14em;color:var(--mute)}
+.server code{flex:1;font:14px "JetBrains Mono",monospace;color:var(--gold2);overflow-wrap:anywhere}
+.server button{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.15);font-size:13px}
+.server button:hover{border-color:var(--gold);color:var(--gold2)}
+.side{display:flex;flex-direction:column;gap:14px}
+.tot{background:var(--panel);border:1px solid var(--line);padding:22px 24px}
+.tot h4{font:500 18px Oswald,sans-serif;letter-spacing:.08em;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:15px}
+.row:last-child{border:0}
+.row span{color:var(--mute)}.row b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:8px;background:rgba(240,180,41,.25);margin-top:12px;display:flex}
+.meter i{display:block;height:100%;background:#4fd18b}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
+.upd{font-size:13px;color:var(--dim)}
+@media(max-width:820px){.live{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.big{grid-template-columns:minmax(0,1fr)}}
+/* regiment + admin */
+.rg{max-width:1100px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px) 64px}
+.rg-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:24px}
+.rg-head h2{font:500 clamp(32px,5vw,44px)/1.05 Oswald,sans-serif;letter-spacing:.05em}
+.rg-head p{color:var(--mute);margin-top:6px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.rcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-top:2px solid rgba(80,130,210,.35);padding:22px;display:flex;flex-direction:column;gap:12px;min-height:150px;transition:.2s}
+.rcard:hover:not(:disabled){border-top-color:var(--gold);transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.rcard:disabled{opacity:.55;cursor:not-allowed}
+.rcard b{font:500 22px/1.15 Oswald,sans-serif;letter-spacing:.03em}
+.rtop{display:flex;align-items:center;gap:14px}
+.rlogo{width:56px;height:56px;flex:none;object-fit:cover;background:var(--panel2);border:1px solid rgba(200,168,75,.3);display:grid;place-items:center;font:700 20px Oswald,sans-serif;color:var(--gold)}
+.rlogo.lg{width:76px;height:76px;font-size:28px}
+.rg-id{display:flex;align-items:center;gap:18px}
+.rcard .rl{color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:auto}
+.tg{display:inline-block;line-height:1.4;font-size:13px;padding:4px 9px;border:1px solid rgba(255,255,255,.12);color:#c8ccd4}
+.tg.cp{color:#4fd18b;border-color:rgba(79,209,139,.35)}
+.tg.lock{color:#ff9aa6;border-color:rgba(200,16,46,.35)}
+.tg.via{color:var(--gold2);border-color:rgba(200,168,75,.35)}
+.tg.mis{color:#7fb0ff;border-color:rgba(90,140,230,.45)}
+.mistag{font:600 13px "JetBrains Mono",monospace;color:#7fb0ff;border:1px solid rgba(90,140,230,.45);padding:2px 7px;vertical-align:middle;margin-left:8px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.gbtn.alt{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:var(--ink)}
+.gbtn.alt:hover{border-color:var(--gold);background:rgba(200,168,75,.12);color:var(--gold2)}
+.phd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.post.done{opacity:.72}
+.post.done h4{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.rolegrant{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rolegrant input{flex:1;min-width:160px;min-height:44px;background:var(--panel2);border:1px solid rgba(80,130,200,.2);color:var(--ink);font:16px Inter,sans-serif;padding:0 12px;outline:none}
+.rolegrant input:focus,.rolegrant select:focus{border-color:var(--gold)}
+.rolegrant select{min-height:44px;background:var(--panel2);border:1px solid rgba(80,130,200,.2);color:var(--ink);font:16px Inter,sans-serif;padding:0 10px}
+.rqcol{display:grid;gap:18px;align-content:start}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:40px;color:var(--mute);margin-bottom:10px}
+.back:hover{color:var(--gold2)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tab{min-height:46px;padding:0 18px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap;letter-spacing:.04em}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold)}
+.tab small{color:var(--dim);margin-left:6px}
+.gbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid rgba(200,168,75,.45);background:rgba(200,168,75,.12);color:var(--gold2);font-weight:600;letter-spacing:.04em}
+.gbtn:hover{background:rgba(200,168,75,.25)}
+.gbtn:disabled{opacity:.5;cursor:wait}
+.qbtn{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.14);font-size:13px;color:#c8ccd4}
+.qbtn:hover{border-color:var(--red);color:#ff9aa6}
+.pform{background:var(--panel);border:1px solid rgba(200,168,75,.25);padding:22px;margin-bottom:18px;display:grid;gap:14px}
+.pform label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.pform input,.pform textarea,.pform select,.adm input{width:100%;min-height:44px;background:var(--panel2);border:1px solid rgba(80,130,200,.2);color:var(--ink);font:16px Inter,sans-serif;padding:10px 12px;outline:none}
+.pform textarea{min-height:160px;resize:vertical;line-height:1.5}
+.pform input:focus,.pform textarea:focus,.pform select:focus,.adm input:focus{border-color:var(--gold)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.plist{display:grid;gap:12px}
+.post{background:var(--panel);border:1px solid var(--line);padding:20px 22px;display:grid;gap:10px}
+.post-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.post h4{font:500 21px/1.2 Oswald,sans-serif;letter-spacing:.03em}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
+.meta .vis{color:var(--gold)}
+.post .bd{white-space:pre-wrap;color:#c8ccd4;font-size:15px;overflow-wrap:anywhere}
+.when{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--gold2);font-size:15px}
+.when svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.empty{padding:34px;text-align:center;color:var(--mute);border:1px dashed rgba(255,255,255,.1)}
+.adm{display:grid;gap:18px}
+.asec{background:var(--panel);border:1px solid var(--line);padding:22px}
+.asec h3{font:500 22px/1.2 Oswald,sans-serif;letter-spacing:.05em;margin-bottom:6px}
+.asec>p{color:var(--mute);font-size:14px;margin-bottom:14px}
+.atable{width:100%;border-collapse:collapse;font-size:15px}
+.atable th{font-weight:500;color:var(--mute);text-align:left;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.atable td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.atable input{max-width:110px;min-height:40px}
+.atable input.wide{max-width:none}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 4px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.chk.off{opacity:.45;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;max-width:min(560px,calc(100vw - 32px));background:#0e1628;border:1px solid rgba(200,168,75,.45);padding:12px 18px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.err{border-color:var(--red);color:#ff9aa6}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr)}.atable thead{display:none}.atable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.atable td{border:0;padding:2px 0}.atable td:first-child{grid-column:1/-1;font-weight:600}.atable input{max-width:none}}
+.rqgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.rqform{background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--gold);padding:24px;display:grid;gap:14px}
+.rqform h3,.mine h3{font:500 22px/1.2 Oswald,sans-serif;letter-spacing:.05em}
+.rqform label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.rqform input,.rqform select,.rqform textarea,.adm-bar input,.rq-note{width:100%;min-height:44px;background:var(--panel2);border:1px solid rgba(80,130,200,.2);color:var(--ink);font:16px Inter,sans-serif;padding:10px 12px;outline:none}
+.rqform textarea{min-height:130px;resize:vertical;line-height:1.5}
+.rqform input[readonly]{color:var(--mute)}
+.rqform input:focus,.rqform select:focus,.rqform textarea:focus,.adm-bar input:focus,.rq-note:focus{border-color:var(--gold)}
+.hint{font-size:13px;color:var(--dim)}
+.drop{position:relative;display:grid;place-items:center;gap:6px;min-height:96px;padding:16px;border:1px dashed rgba(200,168,75,.4);background:rgba(200,168,75,.04);text-align:center;color:#c8ccd4;cursor:pointer;font-size:15px}
+.drop:hover,.drop.over{background:rgba(200,168,75,.1);border-color:var(--gold)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop b{color:var(--gold2)}
+.flist{display:grid;gap:6px}
+.fitem{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);padding:8px 10px;font-size:14px}
+.fitem span{flex:1;overflow-wrap:anywhere}
+.fitem small{color:var(--mute);white-space:nowrap}
+.fitem button{width:32px;height:32px;color:var(--mute);font-size:18px}
+.fitem button:hover{color:#ff9aa6}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.fbtn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid rgba(200,168,75,.35);color:var(--gold2);font-size:14px;max-width:100%}
+.fbtn:hover{background:rgba(200,168,75,.1)}
+.fbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.fbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.preview{display:grid;gap:8px}
+.preview img{max-width:100%;max-height:520px;object-fit:contain;background:#000;border:1px solid var(--line)}
+.mine{display:grid;gap:10px}
+.rq{background:var(--panel);border:1px solid var(--line);padding:18px 20px;display:grid;gap:8px}
+.rq-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.rq-h b{font:500 19px/1.2 Oswald,sans-serif;letter-spacing:.03em}
+.st{font-size:13px;padding:4px 10px;border:1px solid;white-space:nowrap}
+.st.pending{color:#f0b429;border-color:rgba(240,180,41,.4)}
+.st.accepted{color:#4fd18b;border-color:rgba(79,209,139,.4)}
+.st.denied{color:#ff9aa6;border-color:rgba(200,16,46,.4)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{overflow-wrap:anywhere}
+.proof{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel2);padding:10px 12px;font-size:14px;color:#c8ccd4}
+.proof a{color:var(--gold2)}
+.rq-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rq-note{flex:1;min-width:180px;min-height:40px}
+.ok-btn{min-height:40px;padding:0 16px;border:1px solid rgba(79,209,139,.45);color:#4fd18b;background:rgba(79,209,139,.08);font-weight:600}
+.no-btn{min-height:40px;padding:0 16px;border:1px solid rgba(200,16,46,.45);color:#ff9aa6;background:rgba(200,16,46,.08);font-weight:600}
+.ok-btn:disabled,.no-btn:disabled{opacity:.5}
+.adm-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.adm-bar input{max-width:280px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 14px;border:1px solid rgba(255,255,255,.12);color:var(--mute);font-size:14px}
+.seg button.on{border-color:var(--gold);color:var(--gold2)}
+.mem{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);flex-wrap:wrap}
+.mem img,.mem .ph{width:44px;height:44px;flex:none;background:var(--panel2);border:1px solid rgba(255,255,255,.1);object-fit:cover;display:grid;place-items:center;color:var(--gold);font:600 16px Oswald,sans-serif}
+.mem .nm{flex:1;min-width:160px}
+.mem .nm small{display:block;color:var(--mute);font-size:13px}
+.mem .acts{display:flex;gap:6px;flex-wrap:wrap}
+.blk{color:#ff9aa6;font-size:13px;border:1px solid rgba(200,16,46,.4);padding:3px 8px;margin-left:6px}
+@media(max-width:820px){.rqgrid{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-size:13px;color:var(--dim)}
+@media(max-width:600px){.dots{left:max(5vw,16px);right:auto;bottom:16px}.hero-in{padding-bottom:56px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<section id="intro" class="screen on" aria-label="Intro">
+  <button class="skip mono" id="skip">SKIP ›</button>
+  <div class="glow"></div>
+  <div class="logo"><img src="img/logo.webp" alt="The British Army logo"></div>
+  <div class="stripe"></div>
+  <div class="name">THE BRITISH ARMY</div>
+  <div class="tap mono">CLICK TO ENTER</div>
+</section>
+
+<section id="login" class="screen" aria-label="Sign in">
+  <div class="bg"></div>
+  <div class="card">
+    <div class="crest"><img src="img/logo.webp" alt=""></div>
+    <h1>THE BRITISH ARMY</h1>
+    <div class="sub mono">PERSONNEL ACCESS PORTAL</div>
+    <div class="rule"></div>
+    <button class="dbtn" id="signin">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 2 2 18.8 18.8 22 22 5.2 5.2 2Zm8.4 12.9-4.4-.9.9-4.4 4.4.9-.9 4.4Z"/></svg>
+      <span id="loginlabel">Sign in with Roblox</span>
+    </button>
+    <div class="autherr" id="autherr" hidden></div>
+    <p class="note" id="loginnote">Sign in with your <b>Roblox</b> account to see your rank and activity.</p>
+  </div>
+</section>
+
+<section id="boot" class="screen mono" aria-label="Loading">
+  <div id="lines"></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="pct" id="pct">0%</div>
+</section>
+
+<div id="app">
+  <header>
+    <div class="brand"><img src="img/logo.webp" alt=""><span>The British Army</span></div>
+    <button class="hbg" id="hbg" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
+  </header>
+  <div class="scrim" id="scrim"></div>
+  <nav id="nav" aria-label="Main menu">
+    <div class="who"><div class="av" id="who-av">G</div><div><span id="who-name">Guest</span><small id="who-sub">Not signed in</small></div></div>
+    <div id="navlist"></div>
+    <button class="out mono" id="signout">SIGN OUT</button>
+  </nav>
+
+  <main>
+    <div class="page on" id="p-home">
+      <section class="hero">
+        <div class="slide on" style="background-image:url(img/main2.webp)"></div>
+        <div class="slide" style="background-image:url(img/main3.webp)"></div>
+        <div class="slide" style="background-image:url(img/main1.webp)"></div>
+        <div class="hero-in">
+          <div class="kick mono">UNITED KINGDOM · ROBLOX</div>
+          <h2>The British<br><strong>Army</strong></h2>
+          <p>Welcome to command. Train at the Academy, earn your rank and serve with your regiment.</p>
+          <div class="ctas">
+            <a class="btn" href="https://www.roblox.com/games/129092742260596/The-British-Army-Academy" target="_blank" rel="noopener">▶ Play the Academy</a>
+            <a class="btn alt" href="https://www.roblox.com/communities/566379169/The-British-Army#!/about" target="_blank" rel="noopener">Join the group</a>
+          </div>
+        </div>
+        <div class="dots" id="dots"></div>
+      </section>
+
+      <section class="band">
+        <div class="sh"><h3>Command Information</h3></div>
+        <div class="grid">
+          <article class="box">
+            <div class="lbl mono">OWNER</div>
+            <div class="owner"><div class="av">4</div><div><b>4646da0</b><small>Founder &amp; Owner · The British Army</small></div></div>
+            <dl><dt>Role</dt><dd>Community Owner</dd><dt>Group</dt><dd>The British Army</dd></dl>
+          </article>
+          <article class="box">
+            <div class="lbl mono">GAME</div>
+            <p>The British Army Academy, where every recruit starts their service with Basic Military Training.</p>
+            <dl><dt>Starting rank</dt><dd>[OR-1] Recruit</dd><dt>Place ID</dt><dd>129092742260596</dd></dl>
+            <a class="link" href="https://www.roblox.com/games/129092742260596/The-British-Army-Academy" target="_blank" rel="noopener">Open on Roblox <span>›</span></a>
+          </article>
+          <article class="box">
+            <div class="lbl mono">GROUP</div>
+            <p>Join the community to get your rank, attend trainings and take part in events.</p>
+            <dl><dt>Name</dt><dd>The British Army</dd><dt>Group ID</dt><dd>566379169</dd></dl>
+            <a class="link" href="https://www.roblox.com/communities/566379169/The-British-Army#!/about" target="_blank" rel="noopener">Open the group <span>›</span></a>
+          </article>
+        </div>
+      </section>
+    </div>
+    <div class="page" id="p-activity"><section class="act">
+      <div class="act-top">
+        <div><h2>My Activity</h2><p>Live play time from the game, updated every 30 seconds.</p></div>
+        <form class="find" id="findform"><input id="uname" placeholder="Roblox username" autocomplete="off" spellcheck="false" aria-label="Roblox username"><button>Show</button></form>
+      </div>
+      <div id="actmsg" class="msg">Type your Roblox username to see your activity. You need to have joined the game at least once.</div>
+      <div class="live" id="actlive" hidden>
+        <div class="status">
+          <div class="st-head">
+            <div class="st-who"><b id="a-name">-</b><small id="a-user"></small></div>
+            <span class="pill off" id="a-pill"><i></i><span>OFFLINE</span></span>
+          </div>
+          <div class="big">
+            <div class="stat"><div class="k">PLAY TIME (THIS SESSION)</div><div class="v" id="a-play">0:00:00</div></div>
+            <div class="stat afkv"><div class="k">AFK TIME (THIS SESSION)</div><div class="v" id="a-afk">0:00:00</div></div>
+          </div>
+          <div class="server"><span class="k">SERVER ID</span><code id="a-server">-</code><button type="button" id="a-copy">Copy</button></div>
+          <div class="upd" id="a-upd"></div>
+        </div>
+        <div class="side">
+          <div class="tot">
+            <h4>All-time</h4>
+            <div class="row"><span>Total play time</span><b id="t-play">0h 0m</b></div>
+            <div class="row"><span>Active time</span><b id="t-active">0h 0m</b></div>
+            <div class="row"><span>AFK time</span><b id="t-afk">0h 0m</b></div>
+            <div class="meter"><i id="t-meter" style="width:0%"></i></div>
+            <div class="legend"><span>Active</span><span id="t-pct">0% active</span><span>AFK</span></div>
+          </div>
+          <div class="tot">
+            <h4>Session</h4>
+            <div class="row"><span>Joined at</span><b id="s-join">-</b></div>
+            <div class="row"><span>Status</span><b id="s-status">-</b></div>
+          </div>
+        </div>
+      </div>
+    </section></div>
+    <div class="page" id="p-request"><section class="rg">
+      <div class="rg-head"><div><h2>Request</h2><p>Request a paygrade rank or Regimental Director. Administrators review every request.</p></div></div>
+      <div class="rqgrid">
+        <div class="rqcol">
+          <form class="rqform" id="rqform"></form>
+          <form class="rqform" id="rolereqform"></form>
+        </div>
+        <div class="mine">
+          <h3>My paygrade requests</h3><div id="myreq"><div class="empty">Sign in to see your requests.</div></div>
+          <h3 style="margin-top:22px">My Director requests</h3><div id="myrolereq"><div class="empty">—</div></div>
+        </div>
+      </div></section></div>
+    <div class="page" id="p-admin"><section class="rg">
+      <div class="rg-head"><div><h2>Administrator</h2><p>Review paygrade and Director requests, and manage members who sign in.</p></div></div>
+      <div class="tabs" id="admtabs"><button class="tab on" data-a="requests">Requests</button><button class="tab" data-a="members">Members</button></div>
+      <div id="admbox"></div></section></div>
+    <div class="page" id="p-regiment"><section class="rg" id="rg"></section></div>
+    <div class="page" id="p-ownership"><section class="rg"><div class="rg-head"><div><h2>Ownership</h2><p>Perms ranks and regiment ranks. Headquarters, Defence Council and Developer can see every regiment.</p></div></div><div class="adm" id="own"></div></section></div>
+    <div id="subpages"></div>
+    <footer class="mono"><span>THE BRITISH ARMY · OPERATIONS TERMINAL</span><span>v0.2</span></footer>
+  </main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const ICON = {
+  home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
+  activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  docs:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+  chain:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M12 11.5H6v4M12 11.5h6v4"/>',
+  request:'<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+  events:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  admin:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M17 11l2 2 3-4"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  regiment:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+};
+const PAGES = [
+  {id:'home', name:'Home', icon:'home'},
+  {id:'activity', name:'My Activity', icon:'activity', text:'Your patrol time, trainings attended and promotions will show here.'},
+  {id:'regiment', name:'Regiment', icon:'regiment'},
+  {id:'chain', name:'Chain of Command', icon:'chain', text:'The full command structure, from the Owner down to every regiment.'},
+  {id:'request', name:'Request', icon:'request'},
+  {id:'events', name:'Events', icon:'events', text:'Upcoming trainings, deployments and community events.'},
+  {id:'settings', name:'Settings', icon:'settings', text:'Your account and display preferences.'},
+  {id:'admin', name:'Administrator', icon:'admin', perm:'admin'},
+  {id:'ownership', name:'Ownership', icon:'key', perm:'ownership'}
+];
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+$('#navlist').innerHTML = PAGES.map(p => `<button class="ni${p.id==='home'?' cur':''}" data-p="${p.id}"${p.perm ? ' hidden' : ''}>${svg(p.icon)}${p.name}</button>`).join('');
+$('#subpages').innerHTML = PAGES.filter(p => p.text).map(p => `
+  <div class="page" id="p-${p.id}"><section class="soon"><div class="wrap">
+    <div class="ic">${svg(p.icon)}</div><h2>${p.name}</h2><p>${p.text}</p>
+    <span class="tag mono">COMING SOON</span></div></section></div>`).join('');
+
+const show = id => {
+  if (id === 'regiment') renderRegiments();
+  if (id === 'request') renderRequest();
+  if (id === 'admin') loadAdmin();
+  if (id === 'ownership') loadOwnership();
+  document.querySelectorAll('.page').forEach(el => el.classList.toggle('on', el.id === 'p-' + id));
+  document.querySelectorAll('.ni').forEach(el => el.classList.toggle('cur', el.dataset.p === id));
+  setMenu(false);
+  window.scrollTo(0, 0);
+};
+const setMenu = open => {
+  $('#nav').classList.toggle('open', open);
+  $('#scrim').classList.toggle('on', open);
+  $('#hbg').classList.toggle('open', open);
+  $('#hbg').setAttribute('aria-expanded', open);
+};
+$('#hbg').addEventListener('click', () => setMenu(!$('#nav').classList.contains('open')));
+$('#scrim').addEventListener('click', () => setMenu(false));
+$('#navlist').addEventListener('click', e => { const b = e.target.closest('.ni'); if (b) show(b.dataset.p); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0, timer = null;
+$('#dots').innerHTML = slides.map((_, i) => `<button aria-label="Picture ${i+1}" class="${i?'':'on'}"><i></i></button>`).join('');
+const dots = [...document.querySelectorAll('#dots button')];
+const go = i => {
+  slides[cur].classList.remove('on'); dots[cur].classList.remove('on');
+  cur = (i + slides.length) % slides.length;
+  void slides[cur].offsetWidth;
+  slides[cur].classList.add('on'); dots[cur].classList.add('on');
+};
+const auto = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), 6000); };
+dots.forEach((d, i) => d.addEventListener('click', () => { go(i); auto(); }));
+
+const screens = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+let introDone = false;
+const leaveIntro = () => {
+  if (introDone) return; introDone = true;
+  $('#intro').classList.add('leaving');
+  setTimeout(afterIntro, 650);
+};
+$('#intro').addEventListener('click', leaveIntro);
+document.addEventListener('keydown', e => { if (!introDone && (e.key === 'Enter' || e.key === ' ')) leaveIntro(); });
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const boot = () => {
+  screens('boot');
+  const box = $('#lines');
+  const lines = [
+    ['> SECURE CHANNEL ESTABLISHED', 'OK'],
+    ['> ROBLOX IDENTITY', session ? session.roblox.username : 'GUEST'],
+    ['> CONNECTING TO TBA COMMAND (GROUP 566379169)', 'OK'],
+    ['> ALL SYSTEMS NOMINAL', '']
+  ];
+  box.innerHTML = lines.map(([t, s]) => `<div class="bl">${t}${s ? ` ... <span class="ok">[${esc(s).toUpperCase()}]</span>` : ''}</div>`).join('');
+  const els = [...box.children];
+  els.forEach((el, i) => setTimeout(() => el.classList.add('show'), 250 + i * 380));
+  let p = 0;
+  const tick = setInterval(() => {
+    p = Math.min(100, p + 3 + Math.random() * 7);
+    $('#barfill').style.width = p + '%';
+    $('#pct').textContent = Math.floor(p) + '%';
+    if (p >= 100) {
+      clearInterval(tick);
+      setTimeout(() => { screens(''); $('#app').classList.add('on'); auto(); onSignedIn(); }, 500);
+    }
+  }, 90);
+};
+const AUTH_URL = "https://tba-auth.4646inroblox.workers.dev";
+const authReady = !AUTH_URL.includes('YOUR-WORKER');
+let session = null;
+const readToken = t => {
+  try {
+    const b = t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+    const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))));
+    return p && p.roblox && p.exp * 1000 > Date.now() ? p : null;
+  } catch (e) { return null; }
+};
+const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const showAuthErr = m => { $('#autherr').hidden = !m; $('#autherr').textContent = m || ''; };
+const afterIntro = () => { if (session || !authReady && devPass) boot(); else screens('login'); };
+let devPass = false;
+if (!authReady) {
+  $('#loginlabel').textContent = 'Enter (sign-in not set up yet)';
+  $('#loginnote').innerHTML = 'Roblox sign-in is <b>not set up yet</b>. Set AUTH_URL to turn it on.';
+}
+$("#signin").addEventListener('click', () => {
+  if (authReady) { showAuthErr(''); location.href = AUTH_URL + '/roblox/start'; }
+  else { devPass = true; boot(); }
+});
+const signOut = msg => {
+  session = null; devPass = false; store('tba-session', null);
+  setMenu(false); show('home'); clearInterval(timer);
+  $('#app').classList.remove('on'); $('#barfill').style.width = '0'; $('#pct').textContent = '0%';
+  ME = null; RG = null; document.querySelectorAll('.ni[data-p="ownership"],.ni[data-p="admin"]').forEach(b => b.hidden = true);
+  screens('login'); showAuthErr(msg || ''); $('#findform').hidden = false; $('#actlive').hidden = true; if (ref) ref.off(); data = null;
+};
+$('#signout').addEventListener('click', () => signOut());
+const DATABASE_URL = "https://tba-app-7b466-default-rtdb.firebaseio.com";
+const STALE_MS = 90000;
+const pad = n => String(n).padStart(2, '0');
+const clock = sec => { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec/3600) + ':' + pad(Math.floor(sec%3600/60)) + ':' + pad(sec%60); };
+const hm = sec => { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec/3600) + 'h ' + Math.floor(sec%3600/60) + 'm'; };
+const setText = (id, v) => { document.getElementById(id).textContent = v; };
+const actMsg = (text, err) => { const m = $('#actmsg'); m.hidden = !text; m.textContent = text || ''; m.classList.toggle('err', !!err); };
+let fdb = null, offset = 0, data = null, ref = null;
+try {
+  if (typeof firebase !== 'undefined' && !DATABASE_URL.includes('YOUR-PROJECT')) {
+    firebase.initializeApp({ databaseURL: DATABASE_URL });
+    fdb = firebase.database();
+    fdb.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+  }
+} catch (e) { fdb = null; }
+
+const renderAct = () => {
+  if (!data) return;
+  const now = Date.now() + offset;
+  const age = now - (data.lastUpdate || 0);
+  const online = !!data.online && age < STALE_MS;
+  const extra = online ? age / 1000 : 0;
+  const afk = online && !!data.afk;
+  const sPlay = (data.sessionPlay || 0) + extra;
+  const sAfk = (data.sessionAfk || 0) + (afk ? extra : 0);
+  const tPlay = (data.totalPlay || 0) + extra;
+  const tAfk = (data.totalAfk || 0) + (afk ? extra : 0);
+  const pill = $('#a-pill');
+  pill.className = 'pill ' + (afk ? 'afk' : online ? 'on' : 'off');
+  pill.querySelector('span').textContent = afk ? 'AFK' : online ? 'IN GAME' : 'OFFLINE';
+  setText('a-name', data.displayName || data.name || '-');
+  setText('a-user', '@' + (data.name || ''));
+  setText('a-play', clock(sPlay));
+  setText('a-afk', clock(sAfk));
+  setText('a-server', online ? (data.serverId || '-') : 'Not in a server');
+  setText('a-upd', data.lastUpdate ? (online ? 'Last update ' + Math.round(age/1000) + 's ago' : 'Last seen ' + new Date(data.lastUpdate).toLocaleString()) : '');
+  setText('t-play', hm(tPlay));
+  setText('t-afk', hm(tAfk));
+  setText('t-active', hm(tPlay - tAfk));
+  const pct = tPlay > 0 ? Math.round((tPlay - tAfk) / tPlay * 100) : 0;
+  $('#t-meter').style.width = pct + '%';
+  setText('t-pct', pct + '% active');
+  setText('s-join', data.sessionStart ? new Date(data.sessionStart * 1000).toLocaleString() : '-');
+  setText('s-status', afk ? 'AFK' : online ? 'Playing' : 'Offline');
+};
+setInterval(renderAct, 1000);
+
+const listen = id => {
+  if (ref) ref.off();
+  ref = fdb.ref('activity/' + id);
+  ref.on('value', snap => {
+    data = snap.val(); $('#actlive').hidden = !data;
+    actMsg(data ? '' : 'No activity yet. Join the game once and it will show up here.');
+    renderAct();
+  }, e => actMsg('Could not load data: ' + e.message, true));
+};
+const watch = async name => {
+  name = name.trim();
+  if (!name) return;
+  try { localStorage.setItem('tba-roblox-name', name); } catch (e) {}
+  if (!fdb) { actMsg('Live data is not connected yet. Set DATABASE_URL and host the app on your own site.', true); return; }
+  actMsg('Looking up ' + name + '...');
+  try {
+    const id = (await fdb.ref('names/' + name.toLowerCase()).get()).val();
+    if (!id) { $('#actlive').hidden = true; actMsg('No activity found for "' + name + '". Join the game once, then try again.', true); return; }
+    listen(id);
+  } catch (e) { actMsg('Could not load data: ' + e.message, true); }
+};
+$('#findform').addEventListener('submit', e => { e.preventDefault(); watch($('#uname').value); });
+$('#a-copy').addEventListener('click', () => {
+  const t = $('#a-server').textContent;
+  navigator.clipboard?.writeText(t).then(() => { $('#a-copy').textContent = 'Copied'; setTimeout(() => $('#a-copy').textContent = 'Copy', 1500); }).catch(() => {});
+});
+let ME = null, RG = null, RTAB = 'documents', ROLES = {};
+const TIER_DEF = ['Low Rank', 'Middle Rank', 'High Rank', 'High Command'];
+const i0 = v => Number.isFinite(+v) ? Math.trunc(+v) : 0;
+const typesFor = reg => reg.special === 'mis'
+  ? [['documents', 'Document'], ['cases', 'Cases'], ['announcements', 'Announcement']]
+  : [['documents', 'Documents'], ['announcements', 'Announcements'], ['events', 'Events']];
+const typeOne = { documents: 'document', announcements: 'announcement', events: 'event', cases: 'case' };
+const tierName = (reg, t) => (reg.tierLabels || TIER_DEF)[Math.min(Math.max(i0(t), 1), 4) - 1];
+const canPostTab = (reg, tab) => tab === 'cases' ? reg.canCreateCase : tab === 'events' ? reg.canPostEvent : reg.canPostDoc;
+const toast = (msg, err) => {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+};
+const api = async (path, opts = {}) => {
+  const res = await fetch(AUTH_URL + '/api' + path, {
+    method: opts.method || 'GET',
+    headers: { 'Authorization': 'Bearer ' + (load('tba-session') || ''), ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 || (res.status === 403 && /blocked/i.test(data.error || ''))) { signOut(data.error || 'Your sign-in has expired. Please sign in again.'); throw new Error('signed out'); }
+  if (!res.ok) throw new Error(data.error || 'Something went wrong (' + res.status + ')');
+  return data;
+};
+const fmtDate = t => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+const rankLabel = (gid, r) => { const role = (ROLES[gid] || []).find(x => x.rank === r); return role ? esc(role.name) + ' (rank ' + r + ')' : 'Rank ' + r; };
+
+const loadMe = async () => {
+  if (!session || !authReady) return;
+  try {
+    ME = await api('/me');
+    document.querySelectorAll('.ni[data-p="ownership"]').forEach(b => b.hidden = !ME.perms.ownership);
+    document.querySelectorAll('.ni[data-p="admin"]').forEach(b => b.hidden = !ME.perms.admin);
+    if ($('#p-request').classList.contains('on')) renderRequest();
+    const badge = ME.perms.top ? 'Top Owner' : ME.perms.ownership ? 'Ownership' : ME.perms.developer ? 'Developer' : ME.perms.defence ? 'Defence Council' : ME.perms.hq ? 'Headquarters' : '';
+    setText('who-sub', '@' + session.roblox.username + (badge ? ' · ' + badge : ''));
+    if ($('#p-regiment').classList.contains('on')) renderRegiments();
+  } catch (e) { if (e.message !== 'signed out') toast(e.message, true); }
+};
+
+const logo = (r, cls) => r.icon && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(r.icon)
+  ? `<img class="rlogo${cls}" src="${esc(r.icon)}" alt="" loading="lazy">`
+  : `<span class="rlogo${cls}" aria-hidden="true">${esc((r.name || '?').slice(0, 1))}</span>`;
+const renderRegiments = () => {
+  RG = null;
+  const box = $('#rg');
+  const head = '<div class="rg-head"><div><h2>Regiment</h2><p>Your regiments. Open one to see its documents, announcements and events.</p></div></div>';
+  if (!session || !authReady) { box.innerHTML = head + '<div class="empty">Sign in with Roblox to see your regiments.</div>'; return; }
+  if (!ME) { box.innerHTML = head + '<div class="empty">Loading your regiments...</div>'; loadMe(); return; }
+  if (!ME.regiments.length) { box.innerHTML = head + '<div class="empty">You are not in any regiment yet. Join a regiment group on Roblox to see it here.</div>'; return; }
+  box.innerHTML = head + '<div class="rgrid">' + ME.regiments.map(r => {
+    const tags = [];
+    if (r.isDirector) tags.push('<span class="tg via">Director</span>');
+    else if (r.myTier >= 1) tags.push('<span class="tg cp">' + esc(tierName(r, r.myTier)) + '</span>');
+    if (r.instructor && r.special !== 'mis') tags.push('<span class="tg">Instructor</span>');
+    if (r.special === 'mis') tags.push('<span class="tg mis">MIS</span>');
+    if (!r.canView) tags.push('<span class="tg lock">Rank ' + r.viewRank + '+ needed</span>');
+    else if (!r.isDirector && r.myTier < 1) tags.push('<span class="tg">Member</span>');
+    if (r.via) tags.push('<span class="tg via">Access: ' + esc(r.via) + '</span>');
+    return `<button class="rcard" data-g="${esc(r.id)}"${r.canView ? '' : ' disabled'}>
+      <div class="rtop">${logo(r, '')}<div><b>${esc(r.name)}</b><br>
+      <span class="rl">${r.member ? esc(r.role) + ' · rank ' + r.rank : 'Not a member'}</span></div></div>
+      <div class="tags">${tags.join('')}</div></button>`;
+  }).join('') + '</div>';
+};
+$('#rg').addEventListener('click', e => {
+  const c = e.target.closest('.rcard'); if (c && !c.disabled) return openRegiment(c.dataset.g);
+  if (e.target.closest('.back')) return renderRegiments();
+  if (e.target.closest('#manageroles')) { RG.view = 'roles'; return loadRoles(); }
+  if (e.target.closest('#backposts')) { RG.view = 'posts'; return drawRegiment(); }
+  const t = e.target.closest('.tab'); if (t) { RTAB = t.dataset.t; return drawRegiment(); }
+  if (e.target.closest('#newpost')) return openForm();
+  if (e.target.closest('#pcancel')) { $('#pform').hidden = true; return; }
+  const d = e.target.closest('.del'); if (d) return delPost(d);
+  const cc = e.target.closest('.casebtn'); if (cc) return completeCase(cc);
+  const rm = e.target.closest('.rolerm'); if (rm) return removeRole(rm);
+});
+
+const openRegiment = async gid => {
+  const reg = ME.regiments.find(r => r.id === gid);
+  RG = { reg, posts: null, view: 'posts' };
+  RTAB = 'documents';
+  drawRegiment();
+  try {
+    const data = await api('/regiment/' + gid + '/posts');
+    if (!RG || RG.reg.id !== gid) return;
+    RG.posts = data.posts;
+    drawRegiment();
+  } catch (e) { if (e.message !== 'signed out') { toast(e.message, true); renderRegiments(); } }
+};
+
+const postHead = reg => `
+    <button class="back">‹ All regiments</button>
+    <div class="rg-head"><div class="rg-id">${logo(reg, ' lg')}<div><h2>${esc(reg.name)}${reg.special === 'mis' ? ' <span class="mistag">MIS</span>' : ''}</h2>
+      <p>${reg.isDirector ? 'Regimental Director' : reg.myTier >= 1 ? esc(tierName(reg, reg.myTier)) : reg.member ? esc(reg.role) + ' · rank ' + reg.rank : 'Access through ' + esc(reg.via)}</p></div></div>
+      <div class="hbtns">${reg.canManageRoles ? '<button class="gbtn alt" id="manageroles">Manage roles</button>' : ''}${canPostTab(reg, RTAB) ? `<button class="gbtn" id="newpost">+ New ${typeOne[RTAB]}</button>` : ''}</div></div>`;
+
+const drawRegiment = () => {
+  const { reg, posts } = RG;
+  if (RG.view === 'roles') return;
+  const types = typesFor(reg);
+  if (!types.some(([k]) => k === RTAB)) RTAB = types[0][0];
+  const count = t => posts ? posts.filter(p => p.type === t).length : '';
+  const list = posts ? posts.filter(p => p.type === RTAB) : null;
+  if (RTAB === 'events' && list) list.sort((a, b) => (a.eventAt || 0) - (b.eventAt || 0));
+  if (RTAB === 'cases' && list) list.sort((a, b) => (a.status === 'complete') - (b.status === 'complete') || (b.caseAt || 0) - (a.caseAt || 0));
+  const tiered = RTAB === 'documents' || RTAB === 'cases';
+  $('#rg').innerHTML = postHead(reg) + `
+    <div class="tabs" role="tablist">${types.map(([k, n]) => `<button class="tab${k === RTAB ? ' on' : ''}" data-t="${k}" role="tab">${n}<small>${count(k)}</small></button>`).join('')}</div>
+    <form class="pform" id="pform" hidden></form>
+    <div class="plist">${!list ? '<div class="empty">Loading...</div>' : !list.length ? '<div class="empty">Nothing here yet.</div>' : list.map(p => `
+      <article class="post${p.type === 'cases' && p.status === 'complete' ? ' done' : ''}">
+        <div class="post-h"><h4>${esc(p.title)}</h4><div class="phd">
+          ${p.type === 'cases' ? `<span class="st ${p.status === 'complete' ? 'accepted' : 'pending'}">${p.status === 'complete' ? 'Complete' : 'Open'}</span>` : ''}
+          ${p.canComplete ? `<button class="qbtn casebtn" data-id="${esc(p.id)}" data-a="${p.status === 'complete' ? 'reopen' : 'complete'}">${p.status === 'complete' ? 'Reopen' : 'Mark complete'}</button>` : ''}
+          ${p.canDelete ? `<button class="qbtn del" data-id="${esc(p.id)}">Delete</button>` : ''}
+        </div></div>
+        ${p.type === 'events' && p.eventAt ? `<div class="when">${svg('events')} ${esc(fmtDate(p.eventAt))}</div>` : ''}
+        ${p.type === 'cases' && p.caseAt ? `<div class="when">${svg('events')} ${esc(fmtDate(p.caseAt))}</div>` : ''}
+        <div class="meta"><span>By ${esc(p.authorName)}</span><span>${esc(fmtDate(p.createdAt))}</span>${tiered ? `<span class="vis">${esc(tierName(reg, p.tier))} and above</span>` : '<span class="vis">Everyone in the regiment</span>'}${p.completedBy ? `<span>Completed by ${esc(p.completedBy)}</span>` : ''}</div>
+        ${p.body ? `<div class="bd">${esc(p.body)}</div>` : ''}
+        ${fileButtons(p)}
+      </article>`).join('')}</div>`;
+};
+
+const openForm = () => {
+  const { reg } = RG;
+  const type = RTAB;
+  const f = $('#pform');
+  const tiered = type === 'documents' || type === 'cases';
+  const withFiles = type === 'documents' || type === 'cases';
+  PICKED = []; PICK_LIST = '#pfiles';
+  f.innerHTML = `
+    ${tiered ? `<label>Who can see it<select id="ptier">${[1, 2, 3, 4].map(t => `<option value="${t}">${esc(tierName(reg, t))} and above</option>`).join('')}</select></label>` : '<div class="hint">Everyone in the regiment can see this.</div>'}
+    <label>Title<input id="ptitle" maxlength="120" required></label>
+    ${type === 'events' ? '<label>Event date and time<input id="pat" type="datetime-local" required></label>' : ''}
+    ${type === 'cases' ? '<label>Case date and time<input id="pat" type="datetime-local" required></label>' : ''}
+    <label>Text${type === 'announcements' ? '' : ' (optional)'}<textarea id="pbody" maxlength="10000"></textarea></label>
+    ${withFiles ? `<label class="drop" id="pdrop"><input type="file" id="pfile" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"><span><b>Attach files</b> or drop them here</span><span class="hint">images or PDF · up to 4 files, 2 MB each</span></label><div class="flist" id="pfiles"></div>` : ''}
+    <div class="pacts"><button type="button" class="qbtn" id="pcancel">Cancel</button><button class="gbtn" id="psend">Post</button></div>`;
+  f.hidden = false;
+  if (withFiles) {
+    $('#pfile').addEventListener('change', ev => { addFiles([...ev.target.files]); ev.target.value = ''; });
+    const drop = $('#pdrop');
+    ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', ev => addFiles([...ev.dataTransfer.files]));
+  }
+  $('#ptitle').focus();
+};
+$('#rg').addEventListener('submit', async e => {
+  if (e.target.id !== 'pform') return;
+  e.preventDefault();
+  const type = RTAB;
+  const body = { type, title: $('#ptitle').value, body: $('#pbody').value };
+  if (type === 'documents' || type === 'cases') body.tier = Number($('#ptier').value);
+  if (type === 'events') { if (!$('#pat').value) return toast('Please set the event date and time.', true); body.eventAt = new Date($('#pat').value).toISOString(); }
+  if (type === 'cases') { if (!$('#pat').value) return toast('Please set the case date and time.', true); body.caseAt = new Date($('#pat').value).toISOString(); }
+  const btn = $('#psend'); btn.disabled = true;
+  try {
+    const files = [];
+    for (let i = 0; i < PICKED.length; i++) { btn.textContent = 'Uploading ' + (i + 1) + '/' + PICKED.length + '...'; files.push(await uploadFile(PICKED[i])); }
+    body.files = files; btn.textContent = 'Posting...';
+    await api('/regiment/' + RG.reg.id + '/posts', { method: 'POST', body });
+    toast('Posted.');
+    await openRegiment(RG.reg.id); RTAB = type; drawRegiment();
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; btn.textContent = 'Post'; }
+});
+const delPost = async btn => {
+  if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Click again to delete'; setTimeout(() => { btn.dataset.sure = ''; btn.textContent = 'Delete'; }, 3000); return; }
+  btn.disabled = true;
+  try {
+    await api('/regiment/' + RG.reg.id + '/posts/' + btn.dataset.id, { method: 'DELETE' });
+    RG.posts = RG.posts.filter(p => p.id !== btn.dataset.id); drawRegiment(); toast('Deleted.');
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; }
+};
+const completeCase = async btn => {
+  btn.disabled = true;
+  try {
+    await api('/regiment/' + RG.reg.id + '/posts/' + btn.dataset.id + '/complete', { method: 'POST', body: { action: btn.dataset.a } });
+    const data = await api('/regiment/' + RG.reg.id + '/posts'); RG.posts = data.posts; drawRegiment();
+    toast(btn.dataset.a === 'reopen' ? 'Reopened.' : 'Marked complete.');
+  } catch (err) { if (err.message !== 'signed out') { toast(err.message, true); btn.disabled = false; } }
+};
+
+const loadRoles = async () => {
+  const { reg } = RG;
+  $('#rg').innerHTML = `<button class="back" id="backposts">‹ Back to ${esc(reg.name)}</button>
+    <div class="rg-head"><div><h2>Manage roles</h2><p>${esc(reg.name)} · only affects this regiment</p></div></div>
+    <div id="rolebox"><div class="empty">Loading...</div></div>`;
+  try {
+    const d = await api('/regiment/' + reg.id + '/members');
+    RG.roleData = d;
+    const tierOpts = '<option value="0">No role (view only)</option>' + d.tierLabels.map((n, i) => `<option value="${i + 1}">${esc(n)}</option>`).join('');
+    $('#rolebox').innerHTML = `
+      <div class="asec"><h3>Give or change a role</h3><p>Type a Roblox username. They must be in this regiment's group.</p>
+        <div class="rolegrant">
+          <input id="gr-user" placeholder="Roblox username" autocomplete="off" aria-label="Username">
+          <select id="gr-tier">${tierOpts}</select>
+          ${d.instructorEnabled ? '<label class="chk"><input type="checkbox" id="gr-instr"> Instructor</label>' : ''}
+          <button class="gbtn" id="gr-send">Set role</button>
+        </div>
+      </div>
+      <div class="asec"><h3>Current roles</h3><div id="rolelist"></div></div>`;
+    drawRoleList();
+    $('#gr-send').addEventListener('click', grantRole);
+    $('#gr-user').addEventListener('keydown', e => { if (e.key === 'Enter') grantRole(); });
+  } catch (e) { if (e.message !== 'signed out') $('#rolebox').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+const drawRoleList = () => {
+  const d = RG.roleData;
+  const box = $('#rolelist');
+  if (!box) return;
+  if (!d.members.length) { box.innerHTML = '<div class="empty">No roles given yet.</div>'; return; }
+  box.innerHTML = d.members.map(m => {
+    const tags = [];
+    if (m.director) tags.push('<span class="tg via">Director</span>');
+    if (m.tier >= 1) tags.push('<span class="tg cp">' + esc(d.tierLabels[m.tier - 1]) + '</span>');
+    if (m.instructor) tags.push('<span class="tg">Instructor</span>');
+    const canRemove = !m.director || d.isAdmin;
+    return `<div class="mem"><div class="nm">${esc(m.username || m.userId)}<small>${tags.join(' ') || 'No role'}</small></div>
+      ${canRemove ? `<div class="acts"><button class="qbtn rolerm" data-id="${esc(m.userId)}">Remove</button></div>` : ''}</div>`;
+  }).join('');
+};
+const grantRole = async () => {
+  const user = $('#gr-user').value.trim();
+  if (!user) return toast('Enter a username.', true);
+  const btn = $('#gr-send'); btn.disabled = true;
+  try {
+    await api('/regiment/' + RG.reg.id + '/members', { method: 'POST', body: { username: user, tier: Number($('#gr-tier').value), instructor: $('#gr-instr') ? $('#gr-instr').checked : false } });
+    toast('Role set.'); $('#gr-user').value = '';
+    RG.roleData = await api('/regiment/' + RG.reg.id + '/members'); drawRoleList();
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); }
+  btn.disabled = false;
+};
+const removeRole = async btn => {
+  btn.disabled = true;
+  try {
+    await api('/regiment/' + RG.reg.id + '/members/' + btn.dataset.id, { method: 'DELETE' });
+    RG.roleData = await api('/regiment/' + RG.reg.id + '/members'); drawRoleList(); toast('Removed.');
+  } catch (err) { if (err.message !== 'signed out') { toast(err.message, true); btn.disabled = false; } }
+};
+
+let CFG = null;
+const PERM_NAMES = [['hq', 'Headquarters'], ['defence', 'Defence Council'], ['developer', 'Developer'], ['ownership', 'Ownership']];
+const loadOwnership = async () => {
+  const box = $('#own');
+  if (!ME || !ME.perms.ownership) { box.innerHTML = '<div class="empty">Ownership perms only.</div>'; return; }
+  box.innerHTML = '<div class="empty">Loading...</div>';
+  try { CFG = await api('/admin/config'); } catch (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  box.innerHTML = `
+    <div class="asec"><h3>Perms ranks</h3><p>Rank range in The British Army group (566379169) for each perm.</p>
+      <table class="atable"><thead><tr><th>Perm</th><th>From rank</th><th>To rank</th></tr></thead><tbody>
+      ${PERM_NAMES.map(([k, n]) => `<tr><td>${n}</td><td><input type="number" min="1" max="255" data-pmin="${k}" value="${CFG.perms[k].min}" aria-label="${n} from"></td><td><input type="number" min="1" max="255" data-pmax="${k}" value="${CFG.perms[k].max}" aria-label="${n} to"></td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="asec"><h3>Regiment ranks</h3><p>Rank needed in each regiment group to post, and to view.</p>
+      <table class="atable"><thead><tr><th>Regiment</th><th>Post from rank</th><th>View from rank</th></tr></thead><tbody>
+      ${CFG.regiments.map(r => `<tr><td>${esc(r.name)} <span class="rl">(${esc(r.id)})</span></td><td><input type="number" min="1" max="255" data-post="${esc(r.id)}" value="${r.postRank}" aria-label="post rank"></td><td><input type="number" min="1" max="255" data-view="${esc(r.id)}" value="${r.viewRank}" aria-label="view rank"></td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="pacts"><button class="gbtn" id="ownsave">Save changes</button></div>`;
+};
+$('#own').addEventListener('click', async e => {
+  if (!e.target.closest('#ownsave')) return;
+  const btn = e.target.closest('#ownsave'); btn.disabled = true;
+  const perms = {}; PERM_NAMES.forEach(([k]) => { perms[k] = { min: Number($(`#own [data-pmin="${k}"]`).value), max: Number($(`#own [data-pmax="${k}"]`).value) }; });
+  const regiments = CFG.regiments.map(r => ({ id: r.id, name: r.name, postRank: Number($(`#own [data-post="${r.id}"]`).value), viewRank: Number($(`#own [data-view="${r.id}"]`).value) }));
+  try {
+    await api('/admin/config', { method: 'PUT', body: { perms, regiments } });
+    toast('Saved.'); ME = null; await loadMe(); loadOwnership();
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); btn.disabled = false; }
+});
+
+let PICKED = [], PICK_LIST = '#rq-flist';
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const FILE_OK = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf'];
+const MAX_BYTES = 2200000;
+const shrink = async file => {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    if (scale === 1 && file.size <= 900000) return file;
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch (e) { return file; }
+};
+const drawPicked = () => {
+  const box = $(PICK_LIST); if (!box) return;
+  box.innerHTML = PICKED.map((f, i) => `<div class="fitem"><span>${esc(f.name)}</span><small>${fmtSize(f.size)}</small><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></div>`).join('');
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { PICKED.splice(+b.dataset.rm, 1); drawPicked(); } });
+const addFiles = async list => {
+  for (const raw of list) {
+    if (PICKED.length >= 4) { toast('You can attach up to 4 files.', true); break; }
+    if (!FILE_OK.includes(raw.type)) { toast(raw.name + ': only images and PDF files can be attached.', true); continue; }
+    const f = await shrink(raw);
+    if (f.size > MAX_BYTES) { toast(raw.name + ' is too big. Please keep each file under 2 MB.', true); continue; }
+    PICKED.push(f);
+  }
+  drawPicked();
+};
+const toB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
+const uploadFile = async f => {
+  const res = await fetch(AUTH_URL + '/api/files?type=' + encodeURIComponent(f.type) + '&name=' + encodeURIComponent(f.name), {
+    method: 'POST', headers: { 'Authorization': 'Bearer ' + (load('tba-session') || ''), 'Content-Type': 'application/json' }, body: JSON.stringify(await toB64(f))
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(f.name + ': ' + (data.error || 'upload failed'));
+  return data.id;
+};
+const openFile = async (btn) => {
+  const holder = btn.closest('.rq, .post, article');
+  btn.disabled = true;
+  try {
+    const res = await fetch(AUTH_URL + '/api/files/' + btn.dataset.f, { headers: { 'Authorization': 'Bearer ' + (load('tba-session') || '') } });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'Could not open the file.'); }
+    const type = res.headers.get('X-File-Type') || 'application/octet-stream';
+    const b64 = await res.json();
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type }));
+    if (type.startsWith('image/')) {
+      let pv = holder.querySelector('.preview'); if (!pv) { pv = document.createElement('div'); pv.className = 'preview'; btn.parentElement.after(pv); }
+      const img = document.createElement('img'); img.src = url; img.alt = btn.textContent.trim(); pv.appendChild(img);
+      btn.remove();
+    } else {
+      const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+      btn.disabled = false;
+    }
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
+};
+const fileButtons = r => r.files && r.files.length ? `<div class="files">${r.files.map(f => `<button type="button" class="fbtn" data-f="${esc(f.id)}">${svg('docs')}<span>${esc(f.name)}</span></button>`).join('')}</div>` : '';
+document.addEventListener('click', e => { const b = e.target.closest('.fbtn'); if (b) openFile(b); });
+let PAYGRADES = null;
+const linkify = t => esc(t).replace(/https:\/\/[^\s<>"']+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const statusPill = st => `<span class="st ${esc(st)}">${{ pending: 'Pending', accepted: 'Accepted', denied: 'Denied' }[st] || esc(st)}</span>`;
+const reqDetails = r => `<dl class="kv">
+    <dt>Username</dt><dd>${esc(r.username)}</dd>
+    <dt>Regiment</dt><dd>${esc(r.regimentName)}</dd>
+    <dt>Regimental rank</dt><dd>${esc(r.regimentalRank)}</dd>
+    <dt>Requesting</dt><dd>${esc(r.paygrade)}</dd>
+    <dt>Sent</dt><dd>${esc(fmtDate(r.createdAt))}</dd>
+    ${r.reviewedBy ? `<dt>Reviewed by</dt><dd>${esc(r.reviewedBy)} · ${esc(fmtDate(r.reviewedAt))}</dd>` : ''}
+    ${r.note ? `<dt>Note</dt><dd>${esc(r.note)}</dd>` : ''}
+    ${r.status === 'accepted' ? `<dt>Roblox rank</dt><dd>${r.autoRanked ? 'Given automatically' : 'Not changed automatically'}</dd>` : ''}
+  </dl>`;
+
+const renderRequest = async () => {
+  const f = $('#rqform');
+  if (!session || !authReady) { f.innerHTML = '<div class="empty">Sign in with Roblox to send a request.</div>'; return; }
+  if (!ME) { f.innerHTML = '<div class="empty">Loading...</div>'; loadMe(); return; }
+  const regs = ME.regiments.filter(r => r.member);
+  const pick = regs.length ? regs : ME.regiments;
+  f.innerHTML = `<h3>Paygrade request</h3>
+    <label>Username<input id="rq-user" value="${esc(session.roblox.username)}" readonly></label>
+    <label>Regiment<select id="rq-reg" required>${pick.length ? pick.map(r => `<option value="${esc(r.id)}" data-role="${esc(r.role)}">${esc(r.name)}</option>`).join('') : '<option value="">You are not in a regiment</option>'}</select></label>
+    <label>Regimental rank<input id="rq-rank" maxlength="80" required></label>
+    <label>Paygrade rank requesting<select id="rq-pay" required><option value="">Loading paygrades...</option></select></label>
+    <div style="display:grid;gap:6px;font-size:14px;color:var(--mute)">Proof
+      <label class="drop" id="rq-drop"><input type="file" id="rq-file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"><span><b>Choose files</b> or drop them here</span><span class="hint">Paygrade document and rank proof · images or PDF · up to 4 files, 2 MB each</span></label>
+      <div class="flist" id="rq-flist"></div>
+      <textarea id="rq-proof" maxlength="4000" placeholder="Links or notes (optional if you attached files)" aria-label="Proof links or notes"></textarea></div>
+    <div class="pacts"><button class="gbtn" id="rq-send"${pick.length ? '' : ' disabled'}>Send request</button></div>`;
+  PICK_LIST = '#rq-flist'; PICKED = []; drawPicked();
+  $('#rq-file').addEventListener('change', e => { PICK_LIST = '#rq-flist'; addFiles([...e.target.files]); e.target.value = ''; });
+  const drop = $('#rq-drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { PICK_LIST = '#rq-flist'; addFiles([...e.dataTransfer.files]); });
+  const syncRank = () => { const o = $('#rq-reg').selectedOptions[0]; $('#rq-rank').value = o ? o.dataset.role || '' : ''; };
+  $('#rq-reg').addEventListener('change', syncRank); syncRank();
+  try {
+    if (!PAYGRADES) PAYGRADES = (await api('/paygrades')).roles;
+    $('#rq-pay').innerHTML = '<option value="">Choose a paygrade</option>' + PAYGRADES.map(r => `<option value="${r.rank}">${esc(r.name)}</option>`).join('');
+  } catch (e) { if (e.message !== 'signed out') $('#rq-pay').innerHTML = '<option value="">Could not load paygrades</option>'; }
+  renderRoleRequest();
+  loadMyRequests();
+  loadMyRoleRequests();
+};
+
+let RRPICKED = [];
+const drawRRPicked = () => { const box = $('#rr-flist'); if (box) box.innerHTML = RRPICKED.map((f, i) => `<div class="fitem"><span>${esc(f.name)}</span><small>${fmtSize(f.size)}</small><button type="button" data-rrm="${i}" aria-label="Remove">×</button></div>`).join(''); };
+const addRRFiles = async list => {
+  for (const raw of list) {
+    if (RRPICKED.length >= 4) { toast('Up to 4 files.', true); break; }
+    if (!FILE_OK.includes(raw.type)) { toast(raw.name + ': only images and PDF.', true); continue; }
+    const f = await shrink(raw);
+    if (f.size > MAX_BYTES) { toast(raw.name + ' is too big (max 2 MB).', true); continue; }
+    RRPICKED.push(f);
+  }
+  drawRRPicked();
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-rrm]'); if (b) { RRPICKED.splice(+b.dataset.rrm, 1); drawRRPicked(); } });
+const renderRoleRequest = () => {
+  const f = $('#rolereqform');
+  const regs = ME.regiments.filter(r => r.canView && !r.isDirector);
+  f.innerHTML = `<h3>Regimental Director request</h3>
+    <p class="hint">Request to lead a regiment. An Admin reviews it.</p>
+    <label>Username<input value="${esc(session.roblox.username)}" readonly></label>
+    <label>Regiment<select id="rr-reg" required>${regs.length ? regs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('') : '<option value="">No eligible regiment</option>'}</select></label>
+    <label>Discord ID<input id="rr-did" maxlength="40" placeholder="e.g. 123456789012345678" required></label>
+    <label>Discord username<input id="rr-dname" maxlength="60" placeholder="e.g. yourname" required></label>
+    <div style="display:grid;gap:6px;font-size:14px;color:var(--mute)">Proof of group rank (screenshot)
+      <label class="drop" id="rr-drop"><input type="file" id="rr-file" multiple accept="image/png,image/jpeg,image/webp,image/gif,application/pdf"><span><b>Choose files</b> or drop them here</span><span class="hint">images or PDF · up to 4 files, 2 MB each</span></label>
+      <div class="flist" id="rr-flist"></div></div>
+    <div class="pacts"><button class="gbtn" id="rr-send"${regs.length ? '' : ' disabled'}>Send request</button></div>`;
+  RRPICKED = []; drawRRPicked();
+  $('#rr-file').addEventListener('change', e => { addRRFiles([...e.target.files]); e.target.value = ''; });
+  const drop = $('#rr-drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => addRRFiles([...e.dataTransfer.files]));
+};
+const loadMyRoleRequests = async () => {
+  const box = $('#myrolereq');
+  box.innerHTML = '<div class="empty">Loading...</div>';
+  try {
+    const { requests } = await api('/role-requests/mine');
+    box.innerHTML = !requests.length ? '<div class="empty">No Director requests yet.</div>' : requests.map(r => `
+      <article class="rq"><div class="rq-h"><b>${esc(r.regimentName)}</b>${statusPill(r.status)}</div>
+      <dl class="kv"><dt>Role</dt><dd>Regimental Director</dd><dt>Sent</dt><dd>${esc(fmtDate(r.createdAt))}</dd>${r.reviewedBy ? `<dt>Reviewed by</dt><dd>${esc(r.reviewedBy)}</dd>` : ''}${r.note ? `<dt>Note</dt><dd>${esc(r.note)}</dd>` : ''}</dl>${fileButtons(r)}</article>`).join('');
+  } catch (e) { if (e.message !== 'signed out') box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+$('#rolereqform').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!$('#rr-reg').value) return toast('Choose a regiment.', true);
+  if (!$('#rr-did').value.trim() || !$('#rr-dname').value.trim()) return toast('Add your Discord ID and username.', true);
+  if (!RRPICKED.length) return toast('Attach a screenshot of your group rank.', true);
+  const btn = $('#rr-send'); btn.disabled = true;
+  try {
+    const files = [];
+    for (let i = 0; i < RRPICKED.length; i++) { btn.textContent = 'Uploading ' + (i + 1) + '/' + RRPICKED.length + '...'; files.push(await uploadFile(RRPICKED[i])); }
+    btn.textContent = 'Sending...';
+    await api('/role-requests', { method: 'POST', body: { regimentId: $('#rr-reg').value, discordId: $('#rr-did').value, discordName: $('#rr-dname').value, files } });
+    toast('Director request sent.'); RRPICKED = []; drawRRPicked(); loadMyRoleRequests();
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); }
+  btn.disabled = false; btn.textContent = 'Send request';
+});
+const loadMyRequests = async () => {
+  const box = $('#myreq');
+  box.innerHTML = '<div class="empty">Loading...</div>';
+  try {
+    const { requests } = await api('/requests/mine');
+    box.innerHTML = !requests.length ? '<div class="empty">You have not sent any requests yet.</div>' : requests.map(r => `
+      <article class="rq"><div class="rq-h"><b>${esc(r.paygrade)}</b>${statusPill(r.status)}</div>${reqDetails(r)}${fileButtons(r)}</article>`).join('');
+  } catch (e) { if (e.message !== 'signed out') box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+$('#rqform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pay = $('#rq-pay').selectedOptions[0];
+  if (!pay || !pay.value) return toast('Please choose the paygrade rank you are requesting.', true);
+  if (!PICKED.length && !$('#rq-proof').value.trim()) return toast('Please attach your proof files or paste a link.', true);
+  const btn = $('#rq-send'); btn.disabled = true;
+  try {
+    const files = [];
+    for (let i = 0; i < PICKED.length; i++) { btn.textContent = 'Uploading ' + (i + 1) + '/' + PICKED.length + '...'; files.push(await uploadFile(PICKED[i])); }
+    btn.textContent = 'Sending...';
+    await api('/requests', { method: 'POST', body: { regimentId: $('#rq-reg').value, regimentalRank: $('#rq-rank').value, paygrade: pay.textContent, paygradeRank: Number(pay.value), proof: $('#rq-proof').value, files } });
+    toast('Request sent.'); $('#rq-proof').value = ''; PICKED = []; drawPicked(); loadMyRequests();
+  } catch (err) { if (err.message !== 'signed out') toast(err.message, true); }
+  btn.disabled = false; btn.textContent = 'Send request';
+});
+
+let ATAB = 'requests', ASTATUS = 'pending', MEMBERS = null, CANMANAGE = false;
+const loadAdmin = () => {
+  document.querySelectorAll('#admtabs .tab').forEach(t => t.classList.toggle('on', t.dataset.a === ATAB));
+  if (!ME || !ME.perms.admin) { $('#admbox').innerHTML = '<div class="empty">Administrators only.</div>'; return; }
+  ATAB === 'requests' ? loadAdminRequests() : loadMembers();
+};
+$('#admtabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) { ATAB = t.dataset.a; loadAdmin(); } });
+let AREQ = 'paygrade';
+const loadAdminRequests = async () => {
+  const box = $('#admbox');
+  box.innerHTML = '<div class="empty">Loading...</div>';
+  try {
+    const { requests, counts } = await api((AREQ === 'role' ? '/admin/role-requests' : '/admin/requests') + '?status=' + ASTATUS);
+    const typeSeg = `<div class="seg typeseg"><button data-rt="paygrade" class="${AREQ === 'paygrade' ? 'on' : ''}">Paygrade</button><button data-rt="role" class="${AREQ === 'role' ? 'on' : ''}">Director</button></div>`;
+    const statusSeg = `<div class="seg">${['pending', 'accepted', 'denied'].map(st => `<button data-s="${st}" class="${st === ASTATUS ? 'on' : ''}">${st[0].toUpperCase() + st.slice(1)} (${counts[st] || 0})</button>`).join('')}</div>`;
+    const acts = r => r.status === 'pending' ? `<div class="rq-acts"><input class="rq-note" placeholder="Note (optional)" maxlength="500" aria-label="Note"><button class="ok-btn" data-act="accept">Accept</button><button class="no-btn" data-act="deny">Deny</button></div>` : '';
+    const list = !requests.length ? `<div class="empty">No ${ASTATUS} ${AREQ === 'role' ? 'Director' : 'paygrade'} requests.</div>` : requests.map(r => AREQ === 'role' ? `
+      <article class="rq" data-id="${esc(r.id)}">
+        <div class="rq-h"><b>${esc(r.username)} → Director of ${esc(r.regimentName)}</b>${statusPill(r.status)}</div>
+        <dl class="kv"><dt>Username</dt><dd>${esc(r.username)}</dd><dt>Regiment</dt><dd>${esc(r.regimentName)}</dd><dt>Discord</dt><dd>${esc(r.discordName)} (${esc(r.discordId)})</dd><dt>Sent</dt><dd>${esc(fmtDate(r.createdAt))}</dd>${r.reviewedBy ? `<dt>Reviewed by</dt><dd>${esc(r.reviewedBy)}</dd>` : ''}${r.note ? `<dt>Note</dt><dd>${esc(r.note)}</dd>` : ''}</dl>
+        ${fileButtons(r)}${acts(r)}
+      </article>` : `
+      <article class="rq" data-id="${esc(r.id)}">
+        <div class="rq-h"><b>${esc(r.username)} → ${esc(r.paygrade)}</b>${statusPill(r.status)}</div>
+        ${reqDetails(r)}${fileButtons(r)}${r.proof ? `<div class="proof">${linkify(r.proof)}</div>` : ''}${acts(r)}
+      </article>`).join('');
+    box.innerHTML = `<div class="adm-bar">${typeSeg}${statusSeg}</div><div class="plist">${list}</div>`;
+  } catch (e) { if (e.message !== 'signed out') box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+const loadMembers = async () => {
+  const box = $('#admbox');
+  box.innerHTML = '<div class="empty">Loading...</div>';
+  try {
+    const d = await api('/admin/members'); MEMBERS = d.members; CANMANAGE = d.canManage;
+    box.innerHTML = `<div class="adm-bar"><input id="memq" placeholder="Search members" aria-label="Search members"><span class="hint">${MEMBERS.length} members have signed in${CANMANAGE ? '' : ' · view only'}</span></div><div id="memlist"></div>`;
+    drawMembers();
+  } catch (e) { if (e.message !== 'signed out') box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+};
+const ago = t => { if (!t) return '-'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : fmtDate(t); };
+const drawMembers = () => {
+  const q = ($('#memq')?.value || '').toLowerCase();
+  const list = MEMBERS.filter(m => !q || m.username.toLowerCase().includes(q) || m.displayName.toLowerCase().includes(q));
+  $('#memlist').innerHTML = !list.length ? '<div class="empty">No members found.</div>' : list.map(m => `
+    <div class="mem" data-id="${esc(m.id)}">
+      ${m.avatar && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(m.avatar) ? `<img src="${esc(m.avatar)}" alt="" loading="lazy">` : `<span class="ph">${esc((m.displayName || m.username || '?').slice(0, 1))}</span>`}
+      <div class="nm">${esc(m.displayName || m.username)}${m.blocked ? '<span class="blk">Blocked</span>' : ''}<small>@${esc(m.username)} · last seen ${esc(ago(m.lastSeen))}</small></div>
+      ${CANMANAGE && m.id !== session.roblox.id ? `<div class="acts"><button class="qbtn" data-m="signout">Sign out</button>${m.blocked ? '<button class="qbtn" data-m="unblock">Unblock</button>' : '<button class="qbtn" data-m="block">Block</button>'}</div>` : ''}
+    </div>`).join('');
+};
+$('#admbox').addEventListener('input', e => { if (e.target.id === 'memq') drawMembers(); });
+$('#admbox').addEventListener('click', async e => {
+  const ts = e.target.closest('.typeseg button'); if (ts) { AREQ = ts.dataset.rt; ASTATUS = 'pending'; return loadAdminRequests(); }
+  const seg = e.target.closest('.seg button'); if (seg && seg.dataset.s) { ASTATUS = seg.dataset.s; return loadAdminRequests(); }
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    const card = act.closest('.rq'); card.querySelectorAll('button').forEach(b => b.disabled = true);
+    try {
+      const res = await api((AREQ === 'role' ? '/admin/role-requests/' : '/admin/requests/') + card.dataset.id, { method: 'POST', body: { action: act.dataset.act, note: card.querySelector('.rq-note').value } });
+      if (act.dataset.act === 'deny') toast('Denied.');
+      else if (AREQ === 'role') toast('Accepted. Regimental Director granted.');
+      else { const ar = res.autoRank; if (ar && ar.ranked) toast('Accepted. ' + ar.roleName + ' was given in Roblox' + (ar.removedPrevious ? ' and the old paygrade was removed.' : '.')); else toast('Accepted. ' + ((ar && ar.warning) || ''), true); }
+      loadAdminRequests();
+    }
+    catch (err) { if (err.message !== 'signed out') { toast(err.message, true); card.querySelectorAll('button').forEach(b => b.disabled = false); } }
+    return;
+  }
+  const mb = e.target.closest('[data-m]');
+  if (mb) {
+    const action = mb.dataset.m;
+    if (action === 'block' && mb.dataset.sure !== '1') { mb.dataset.sure = '1'; mb.textContent = 'Click again to block'; setTimeout(() => { mb.dataset.sure = ''; mb.textContent = 'Block'; }, 3000); return; }
+    mb.disabled = true;
+    try { await api('/admin/members/' + mb.closest('.mem').dataset.id, { method: 'POST', body: { action } }); toast({ block: 'Blocked.', unblock: 'Unblocked.', signout: 'Signed out.' }[action]); loadMembers(); }
+    catch (err) { if (err.message !== 'signed out') { toast(err.message, true); mb.disabled = false; } }
+  }
+});
+const onSignedIn = () => {
+  const av = $('#who-av');
+  if (session) {
+    if (session.roblox.avatar && session.roblox.avatar.startsWith('https://')) {
+      const img = document.createElement('img'); img.className = 'av'; img.id = 'who-av'; img.alt = ''; img.src = session.roblox.avatar; av.replaceWith(img);
+    } else { av.textContent = (session.roblox.name || '?').slice(0, 1).toUpperCase(); }
+    setText('who-name', session.roblox.name);
+    setText('who-sub', '@' + session.roblox.username);
+    $('#findform').hidden = true;
+    loadMe();
+    if (fdb) { actMsg('Loading your activity...'); listen(session.roblox.id); }
+    else actMsg('Live data is not connected here. Open the app from your own site.', true);
+  } else {
+    const saved = load('tba-roblox-name');
+    if (saved) { $('#uname').value = saved; watch(saved); }
+  }
+};
+$('#skip').addEventListener('click', e => { e.stopPropagation(); if (introDone) return; introDone = true; afterIntro(); });
+
+const q = new URLSearchParams(location.search);
+if (authReady && q.get('state') && (q.get('code') || q.get('error'))) {
+  document.body.style.visibility = 'hidden';
+  location.replace(AUTH_URL + '/roblox/callback' + location.search);
+}
+const h = new URLSearchParams(location.hash.slice(1));
+let fromRedirect = false;
+if (h.get('auth')) {
+  const p = readToken(h.get('auth'));
+  if (p) { session = p; store('tba-session', h.get('auth')); fromRedirect = true; }
+  else showAuthErr('Sign-in could not be checked. Please try again.');
+}
+if (h.get('autherr')) showAuthErr(h.get('autherr'));
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+if (!session) { const t = load('tba-session'); if (t) session = readToken(t); if (!session) store('tba-session', null); }
+if (session && authReady) {
+  fetch(AUTH_URL + '/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: load('tba-session') }) })
+    .then(r => { if (r.status === 401) signOut('Your sign-in has expired. Please sign in again.'); })
+    .catch(() => {});
+}
+if (fromRedirect || h.get('autherr')) { introDone = true; afterIntro(); }
+else setTimeout(leaveIntro, 6000);
+}
+</script>
+</body>
+</html>
