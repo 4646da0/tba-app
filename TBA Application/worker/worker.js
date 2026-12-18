@@ -28,7 +28,7 @@ const DEFAULT_CONFIG = {
     "33419327": { name: "United Kingdom Special Forces", postRank: 244, viewRank: 136 },
     "16357276": { name: "Education and Training Services", postRank: 170, viewRank: 2 },
     "33464201": { name: "Foreign Affairs", postRank: 10, viewRank: 2 },
-    "199317696": { name: "MIS", postRank: 255, viewRank: 1, special: "mis" },
+    "199317696": { name: "Military Intelligence Services", postRank: 255, viewRank: 1, special: "mis" },
   },
 };
 
